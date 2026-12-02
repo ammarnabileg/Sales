@@ -233,3 +233,34 @@ h2{font-size:26px;margin:0 0 4px}
 
 @media(max-width:900px){.wh,.wsup,.wshop{grid-template-columns:1fr}.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav a.h,.nav .inp{display:none}.foot{grid-template-columns:1fr 1fr}.side{display:none}}
 @media(max-width:360px){.ph{width:280px;height:600px}}
+
+/* ---------- added screens ---------- */
+.otp{display:flex;gap:8px;justify-content:center;direction:ltr}
+.otp span{width:44px;height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:22px;font-weight:700}
+.otp .focus{border-color:var(--aq);box-shadow:0 0 0 3px #00B5C833}
+.ck2{display:flex;gap:8px;align-items:flex-start;font-size:12px}
+.ck2 i{width:18px;height:18px;border-radius:6px;background:var(--aq);flex:none;margin-top:1px}
+.pw{display:flex;gap:4px}.pw i{flex:1;height:4px;border-radius:3px;background:var(--ok)}.pw i.off{background:var(--line)}
+.ntf{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ntf:last-child{border:0}
+.ntf .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--mint);color:var(--aq-dk)}
+.ntf.new{position:relative}
+.ntf.new::after{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:50%;background:var(--aq)}
+.ntf b{display:block;font-size:12.5px}
+.hl{background:color-mix(in srgb,var(--aq) 22%,transparent);border-radius:3px;padding:0 2px}
+.rate{display:flex;gap:14px;align-items:center}
+.rate .n{font-size:38px;font-weight:700;line-height:1}
+.bars{flex:1;display:flex;flex-direction:column;gap:3px;font-size:10px}
+.bars div{display:flex;align-items:center;gap:6px}
+.bars span{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.bars span i{display:block;height:100%;background:var(--warn)}
+.rev{padding:8px 0;border-bottom:1px solid var(--line)}
+.rev:last-child{border:0}
+.ok-ring{width:96px;height:96px;border-radius:50%;margin:8px auto 0;background:radial-gradient(circle,var(--aq) 58%,color-mix(in srgb,var(--aq) 20%,transparent) 60%);display:grid;place-items:center;color:#fff}
+.ok-ring svg{width:44px;height:44px;stroke:#fff;fill:none;stroke-width:3}
+.center{text-align:center}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.empty .art{width:130px;height:130px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:var(--aq)}
+.empty .art svg{width:60px;height:60px;stroke:currentColor;fill:none;stroke-width:1.6}
+.empty b{font-size:16px}
+.empty.err .art{background:#FFE5E1;color:var(--cor)}
