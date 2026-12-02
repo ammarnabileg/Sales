@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>MedAqua تصميم المتجر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- SVG sprite: icons + product illustrations -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+ <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6.2L4 20l1-3.5A8 8 0 0 1 4 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 16.5v.1"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+ <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 .8a5 5 0 0 1-2.3-2.3l.8-1-1-2z"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4 3 11l7 2 2 7z"/></symbol>
+ <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+ <!-- products -->
+ <symbol id="p-bp" viewBox="0 0 56 56"><rect x="6" y="12" width="34" height="30" rx="7" fill="#00B5C8"/><rect x="11" y="17" width="24" height="12" rx="3" fill="#E6FFFC"/><text x="23" y="27" font-size="9" text-anchor="middle" fill="#034C57" font-weight="700" font-family="sans-serif">120</text><circle cx="17" cy="36" r="2.5" fill="#fff"/><path d="M40 27c8 0 10 6 10 12" stroke="#034C57" stroke-width="3" fill="none"/></symbol>
+ <symbol id="p-st" viewBox="0 0 56 56"><path d="M16 8v14a10 10 0 0 0 20 0V8" stroke="#034C57" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M26 32v6a10 10 0 0 0 20 0v-6" stroke="#00B5C8" stroke-width="3.5" fill="none"/><circle cx="46" cy="28" r="6" fill="#00B5C8"/><circle cx="46" cy="28" r="2.5" fill="#fff"/></symbol>
+ <symbol id="p-ox" viewBox="0 0 56 56"><rect x="8" y="16" width="40" height="24" rx="12" fill="#00B5C8"/><rect x="14" y="22" width="18" height="12" rx="3" fill="#034C57"/><text x="23" y="31" font-size="8" text-anchor="middle" fill="#7FF" font-weight="700" font-family="sans-serif">98%</text><circle cx="40" cy="28" r="4" fill="#fff"/></symbol>
+ <symbol id="p-th" viewBox="0 0 56 56"><rect x="22" y="6" width="12" height="44" rx="6" fill="#00B5C8"/><rect x="24" y="12" width="8" height="12" rx="2" fill="#E6FFFC"/><circle cx="28" cy="40" r="4" fill="#FF6B5B"/></symbol>
+ <symbol id="p-gl" viewBox="0 0 56 56"><rect x="12" y="8" width="26" height="40" rx="8" fill="#00B5C8"/><rect x="16" y="13" width="18" height="14" rx="3" fill="#E6FFFC"/><text x="25" y="23" font-size="8" text-anchor="middle" fill="#034C57" font-weight="700" font-family="sans-serif">105</text><rect x="36" y="20" width="10" height="4" rx="2" fill="#FF6B5B"/></symbol>
+ <symbol id="p-wc" viewBox="0 0 56 56"><circle cx="20" cy="38" r="12" fill="none" stroke="#034C57" stroke-width="3.5"/><circle cx="42" cy="44" r="4" fill="#034C57"/><path d="M18 10v20h20l4 14" stroke="#00B5C8" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="p-gv" viewBox="0 0 56 56"><path d="M14 46V22a3 3 0 0 1 6 0v-8a3 3 0 0 1 6 0v-2a3 3 0 0 1 6 0v4a3 3 0 0 1 6 0v18c0 7-4 12-12 12z" fill="#7FE3EC"/><rect x="14" y="44" width="24" height="6" rx="2" fill="#00B5C8"/></symbol>
+ <symbol id="p-nb" viewBox="0 0 56 56"><rect x="8" y="22" width="34" height="24" rx="6" fill="#00B5C8"/><path d="M36 22V14l10-4" stroke="#034C57" stroke-width="3" fill="none"/><circle cx="18" cy="34" r="4" fill="#E6FFFC"/><rect x="26" y="31" width="10" height="6" rx="2" fill="#034C57"/></symbol>
+</defs>
+</svg>
+
+<header class="band hero"><div class="wrap">
+<h1>MedAqua متجر المعدات الطبية</h1>
+<p>11 شاشة للموبايل (iOS وأندرويد) و4 صفحات للموقع، بنفس ملف الـ CSS. لون أساسي أكوا بلو، والنص تيل غامق عشان القراءة.</p>
+<nav class="toc"><a href="#app">شاشات التطبيق</a><a href="#web">الموقع</a><a href="#tokens">الألوان</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="app"><div class="wrap">
+<h2>شاشات التطبيق</h2>
+<p class="sub">بالترتيب الطبيعي لرحلة العميل، من الدخول لحد الدعم الفني.</p>
+<div class="phones">
+
+<!-- 1 Login -->
+<div class="dev"><div class="ph"><div class="sc"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="isl"></div>
+<div class="body">
+ <div class="login-art"><div><b>MedAqua</b><span>معدات طبية معتمدة لباب بيتك</span></div></div>
+ <div class="seg"><span class="on">فرد</span><span>منشأة طبية</span></div>
+ <label class="field"><span>رقم الموبايل</span><div class="inp focus"><span class="muted">+20</span> 010 1234 5678</div></label>
+ <label class="field"><span>كلمة المرور</span><div class="inp"><svg class="ic"><use href="#i-lock"/></svg>••••••••</div></label>
+ <div style="text-align:left;font-size:12px;color:var(--aq)">نسيت كلمة المرور؟</div>
+ <div class="btn block">تسجيل الدخول</div>
+ <div class="or">أو</div>
+ <div class="row2"><div class="btn ghost">Apple</div><div class="btn ghost">Google</div></div>
+ <div style="text-align:center;font-size:12px" class="muted">ليس لديك حساب؟ <b style="color:var(--aq)">إنشاء حساب</b></div>
+</div></div></div><p>1 · تسجيل الدخول · iOS</p></div>
+
+<!-- 2 Home -->
+<div class="dev"><div class="ph"><div class="sc"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="isl"></div>
+<div class="body">
+ <div class="top"><div><span class="k">التوصيل إلى</span><br><b style="font-size:14px">مدينة نصر، القاهرة</b></div><div class="icb"><svg><use href="#i-bell"/></svg></div></div>
+ <div class="inp"><svg class="ic"><use href="#i-search"/></svg><span class="muted">ابحث عن جهاز أو مستلزم…</span></div>
+ <div class="promo"><b>خصم 20% على أجهزة الضغط</b><span style="font-size:12px">الكود: AQUA20 · حتى 31 ديسمبر</span><i></i></div>
+ <div class="cats"><div><i class="dot" style="background:#00B5C8"></i>قياس</div><div><i class="dot" style="background:#00D9C7"></i>تنفس</div><div><i class="dot" style="background:#034C57"></i>حركة</div><div><i class="dot" style="background:#FF6B5B"></i>مستهلكات</div></div>
+ <div class="top"><b style="font-size:14px">الأكثر مبيعاً</b><span style="color:var(--aq);font-size:12px">عرض الكل</span></div>
+ <div class="grid">
+  <div class="pc"><span class="badge cor">-20%</span><div class="im"><svg><use href="#p-bp"/></svg></div><b>جهاز ضغط ذراع</b><div class="pr"><span class="price">1,250 ج.م</span><span class="add">+</span></div></div>
+  <div class="pc"><div class="im"><svg><use href="#p-ox"/></svg></div><b>جهاز قياس أكسجين</b><div class="pr"><span class="price">420 ج.م</span><span class="add">+</span></div></div>
+ </div>
+</div>
+<div class="tab"><span class="on"><svg><use href="#i-home"/></svg>الرئيسية</span><span><svg><use href="#i-grid"/></svg>الأقسام</span><span><svg><use href="#i-cart"/></svg>السلة</span><span><svg><use href="#i-help"/></svg>الدعم</span><span><svg><use href="#i-user"/></svg>حسابي</span></div>
+</div></div><p>2 · الرئيسية · iOS</p></div>
+
+<!-- 3 Category + filters -->
+<div class="dev"><div class="ph and"><div class="sc"><div class="sb"><span>9:41</span><span>▼ ▮</span></div><div class="cam"></div>
+<div class="body">
+ <div class="top"><div class="icb"><svg><use href="#i-back"/></svg></div><span class="ttl">أجهزة القياس</span><div class="icb"><svg><use href="#i-filter"/></svg></div></div>
+ <div class="chips"><span class="on">الكل (86)</span><span>ضغط</span><span>سكر</span><span>أكسجين</span><span>حرارة</span></div>
+ <div class="row2" style="font-size:12px"><span class="muted">ترتيب: الأكثر مبيعاً</span><span style="text-align:left;color:var(--aq)">السعر: 100 – 2,000</span></div>
+ <div class="list">
+  <div class="li"><div class="im"><svg><use href="#p-bp"/></svg></div><div><b>جهاز ضغط ذراع ذكي</b><span class="stars">★★★★★</span> <span class="k">(312)</span><br><span class="price">1,250 ج.م</span></div><span class="add">+</span></div>
+  <div class="li"><div class="im"><svg><use href="#p-gl"/></svg></div><div><b>جهاز سكر + 50 شريط</b><span class="stars">★★★★☆</span> <span class="k">(198)</span><br><span class="price">560 ج.م</span></div><span class="add">+</span></div>
+  <div class="li"><div class="im"><svg><use href="#p-ox"/></svg></div><div><b>أوكسيميتر إصبع</b><span class="stars">★★★★★</span> <span class="k">(540)</span><br><span class="price">420 ج.م</span></div><span class="add">+</span></div>
+  <div class="li"><div class="im"><svg><use href="#p-th"/></svg></div><div><b>ترمومتر رقمي سريع</b><span class="stars">★★★★☆</span> <span class="k">(87)</span><br><span class="price">185 ج.م</span> <span class="badge">متوفر</span></div><span class="add">+</span></div>
+ </div>
+</div>
+<div class="tab"><span><svg><use href="#i-home"/></svg>الرئيسية</span><span class="on"><svg><use href="#i-grid"/></svg>الأقسام</span><span><svg><use href="#i-cart"/></svg>السلة</span><span><svg><use href="#i-help"/></svg>الدعم</span><span><svg><use href="#i-user"/></svg>حسابي</span></div>
+</div></div><p>3 · قسم وفلاتر · Android</p></div>
+
+<!-- 4 Product -->
+<div class="dev"><div class="ph and"><div class="sc"><div class="sb"><span>9:41</span><span>▼ ▮</span></div><div class="cam"></div>
+<div class="body">
+ <div class="top"><div class="icb"><svg><use href="#i-back"/></svg></div><div class="icb"><svg><use href="#i-heart"/></svg></div></div>
+ <div class="big"><svg><use href="#p-bp"/></svg><div class="dots"><i class="on"></i><i></i><i></i></div></div>
+ <div><span class="k">Omron · معتمد من هيئة الدواء</span><div style="font-size:17px;font-weight:700">جهاز ضغط ذراع ذكي M3</div>
+ <span class="price" style="font-size:19px">1,250 ج.م</span> <s class="muted">1,560</s> <span class="badge cor">-20%</span></div>
+ <div class="specs"><div><b>30 ث</b>زمن القياس</div><div><b>120</b>قراءة محفوظة</div><div><b>عامين</b>ضمان</div></div>
+ <div class="chips"><span class="on">كُم M (22–32 سم)</span><span>كُم L</span></div>
+ <span class="k">التوصيل غداً · إرجاع خلال 14 يوم</span>
+ <div class="cta"><span class="qty">− 1 +</span><span class="btn">أضف للسلة</span></div>
+</div></div></div><p>4 · صفحة المنتج · Android</p></div>
+
+<!-- 5 Cart -->
+<div class="dev"><div class="ph"><div class="sc"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="isl"></div>
+<div class="body">
+ <div class="top"><b>السلة</b><span class="badge">3 منتجات</span></div>
+ <div class="list">
+  <div class="li"><div class="im"><svg><use href="#p-bp"/></svg></div><div><b>جهاز ضغط ذراع</b><span class="k">الكمية 1</span></div><span class="price">1,250</span></div>
+  <div class="li"><div class="im"><svg><use href="#p-st"/></svg></div><div><b>سماعة طبية Littmann</b><span class="k">الكمية 1</span></div><span class="price">890</span></div>
+  <div class="li"><div class="im"><svg><use href="#p-gv"/></svg></div><div><b>جوانتي نيتريل × 100</b><span class="k">الكمية 2</span></div><span class="price">370</span></div>
+ </div>
+ <div class="box sum"><p><span>المجموع</span><span>2,510 ج.م</span></p><p><span>الخصم (AQUA20)</span><span style="color:var(--cor)">− 250 ج.م</span></p><p><span>التوصيل</span><span style="color:var(--ok)">مجاني</span></p><p class="tot"><span>الإجمالي</span><span>2,260 ج.م</span></p></div>
+ <div class="btn block" style="margin-top:auto">متابعة للدفع</div>
+</div>
+<div class="tab"><span><svg><use href="#i-home"/></svg>الرئيسية</span><span><svg><use href="#i-grid"/></svg>الأقسام</span><span class="on"><svg><use href="#i-cart"/></svg>السلة</span><span><svg><use href="#i-help"/></svg>الدعم</span><span><svg><use href="#i-user"/></svg>حسابي</span></div>
+</div></div><p>5 · السلة · iOS</p></div>
+
+<!-- 6 Checkout -->
+<div class="dev"><div class="ph"><div class="sc"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="isl"></div>
+<div class="body">
+ <div class="top"><div class="icb"><svg><use href="#i-back"/></svg></div><span class="ttl">الدفع</span><span style="width:34px"></span></div>
+ <div class="steps"><i></i><i></i><i class="off"></i></div>
+ <div class="box"><div class="top"><b style="font-size:13px">عنوان التوصيل</b><span style="color:var(--aq);font-size:12px">تغيير</span></div><span class="muted">12 ش عباس العقاد، مدينة نصر، القاهرة · الدور 3</span></div>
+ <b style="font-size:13px">طريقة الدفع</b>
+ <div class="opt on"><i class="radio"></i><div>بطاقة بنكية<br><span class="k">Visa •••• 4821</span></div><svg class="ic"><use href="#i-card"/></svg></div>
+ <div class="opt"><i class="radio"></i><div>فودافون كاش / إنستاباي</div></div>
+ <div class="opt"><i class="radio"></i><div>الدفع عند الاستلام<br><span class="k">+ 15 ج.م رسوم</span></div></div>
+ <div class="opt"><i class="radio"></i><div>تقسيط (valU / سهولة)<br><span class="k">من 377 ج.م / شهر</span></div></div>
+ <div class="btn block" style="margin-top:auto">تأكيد الطلب · 2,260 ج.م</div>
+</div></div></div><p>6 · الدفع · iOS</p></div>
+
+<!-- 7 Tracking -->
+<div class="dev"><div class="ph and"><div class="sc"><div class="sb"><span>9:41</span><span>▼ ▮</span></div><div class="cam"></div>
+<div class="body">
+ <div class="top"><div class="icb"><svg><use href="#i-back"/></svg></div><span class="ttl">طلب #MA-20418</span><span style="width:34px"></span></div>
+ <div class="map"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice"><path d="M0 40h300M0 95h300M70 0v130M190 0v130" stroke="#ffffff" stroke-width="10"/><path d="M40 110 C90 100 100 50 160 60 S240 30 265 25" stroke="#00B5C8" stroke-width="4" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/><circle cx="160" cy="60" r="9" fill="#00B5C8" stroke="#fff" stroke-width="3"/><circle cx="265" cy="25" r="7" fill="#034C57"/></svg></div>
+ <div class="box"><span class="k">الوصول المتوقع</span><div style="font-size:18px;font-weight:700">اليوم، 2:30 – 3:00 م</div></div>
+ <div class="tl">
+  <div><i></i><span><b>تم تأكيد الطلب</b><span class="k">10:02 ص</span></span></div>
+  <div><i></i><span><b>تم التجهيز والفحص</b><span class="k">11:40 ص</span></span></div>
+  <div class="now"><i></i><span><b>في الطريق إليك</b><span class="k">مع المندوب الآن</span></span></div>
+  <div class="off"><i></i><span><b>تم التسليم</b></span></div>
+ </div>
+ <div class="driver box"><div class="av">م</div><div style="flex:1"><b>محمود · مندوب التوصيل</b><br><span class="k">تويوتا هاي إس · ق ب ر 482</span></div><div class="icb" style="color:var(--aq)"><svg><use href="#i-phone"/></svg></div></div>
+</div></div></div><p>7 · تتبع الطلب · Android</p></div>
+
+<!-- 8 Prescription -->
+<div class="dev"><div class="ph"><div class="sc"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="isl"></div>
+<div class="body">
+ <div class="top"><div class="icb"><svg><use href="#i-back"/></svg></div><span class="ttl">رفع روشتة</span><span style="width:34px"></span></div>
+ <div class="box" style="background:var(--mint);border:0"><b style="font-size:13px">جهاز الأكسجين المنزلي يحتاج روشتة</b><br><span class="muted" style="font-size:12px">صيدلي معتمد هيراجعها خلال 30 دقيقة في مواعيد العمل.</span></div>
+ <div class="drop"><svg><use href="#i-up"/></svg><br><b>صوّر أو ارفع الروشتة</b><br><span class="k">JPG أو PNG أو PDF · حتى 10 ميجا</span></div>
+ <div class="box file"><div class="thumb"></div><div style="flex:1"><b style="font-size:12px">roshta_dr_khaled.jpg</b><div class="bar" style="margin:6px 0 3px"><i></i></div><span class="k" style="color:var(--ok)">تم الرفع · 2.1 ميجا</span></div></div>
+ <label class="field"><span>ملاحظة للصيدلي (اختياري)</span><div class="inp" style="min-height:58px;align-items:flex-start">المريض عنده 72 سنة، محتاج تركيز 5 لتر</div></label>
+ <div style="display:flex;gap:6px;align-items:center;font-size:11px" class="muted"><svg class="ic" style="color:var(--ok)"><use href="#i-shield"/></svg>بياناتك الطبية مشفرة ولا تُشارك مع أي طرف.</div>
+ <div class="btn block" style="margin-top:auto">إرسال للمراجعة</div>
+</div></div></div><p>8 · رفع روشتة · iOS</p></div>
+
+<!-- 9 Account -->
+<div class="dev"><div class="ph and"><div class="sc"><div class="sb"><span>9:41</span><span>▼ ▮</span></div><div class="cam"></div>
+<div class="body">
+ <div class="prof"><div class="av">ن</div><div><b style="font-size:15px">عيادة د. نهى سالم</b><br><span style="font-size:12px;opacity:.9">حساب منشأة · سجل تجاري 58213</span></div></div>
+ <div class="kpis"><div><b>24</b><span class="k">طلب</span></div><div><b>12%</b><span class="k">خصم جملة</span></div><div><b>1,840</b><span class="k">نقطة</span></div></div>
+ <div class="menu">
+  <div><svg class="ic"><use href="#i-box"/></svg><span>طلباتي</span><span class="badge" style="flex:none">1 جاري</span></div>
+  <div><svg class="ic"><use href="#i-file"/></svg><span>الفواتير الضريبية</span><svg class="ic muted"><use href="#i-chev"/></svg></div>
+  <div><svg class="ic"><use href="#i-file"/></svg><span>الروشتات المحفوظة</span><svg class="ic muted"><use href="#i-chev"/></svg></div>
+  <div><svg class="ic"><use href="#i-pin"/></svg><span>العناوين</span><svg class="ic muted"><use href="#i-chev"/></svg></div>
+  <div><svg class="ic"><use href="#i-card"/></svg><span>طرق الدفع</span><svg class="ic muted"><use href="#i-chev"/></svg></div>
+  <div><svg class="ic"><use href="#i-shield"/></svg><span>الضمان والصيانة</span><svg class="ic muted"><use href="#i-chev"/></svg></div>
+  <div><svg class="ic"><use href="#i-heart"/></svg><span>المفضلة</span><svg class="ic muted"><use href="#i-chev"/></svg></div>
+ </div>
+</div>
+<div class="tab"><span><svg><use href="#i-home"/></svg>الرئيسية</span><span><svg><use href="#i-grid"/></svg>الأقسام</span><span><svg><use href="#i-cart"/></svg>السلة</span><span><svg><use href="#i-help"/></svg>الدعم</span><span class="on"><svg><use href="#i-user"/></svg>حسابي</span></div>
+</div></div><p>9 · حسابي (منشأة) · Android</p></div>
+
+<!-- 10 Support hub -->
+<div class="dev"><div class="ph"><div class="sc"><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="isl"></div>
+<div class="body">
+ <div class="help-hero"><b>أهلاً، إزاي نقدر نساعدك؟</b><span style="font-size:12px;opacity:.9">متوسط الرد: أقل من 3 دقائق · 9 ص – 11 م</span></div>
+ <div class="chan"><div><svg class="ic"><use href="#i-chat"/></svg>محادثة مباشرة</div><div><svg class="ic"><use href="#i-wa"/></svg>واتساب</div><div><svg class="ic"><use href="#i-phone"/></svg>اتصل 16xxx</div></div>
+ <b style="font-size:13px">تذاكرك</b>
+ <div class="box tk"><div><b style="font-size:12px">#T-3391 · عطل في جهاز الضغط</b><br><span class="k">آخر رد منذ 20 دقيقة</span></div><span class="badge">مفتوحة</span></div>
+ <div class="box tk"><div><b style="font-size:12px">#T-3204 · استبدال كُم مقاس L</b><br><span class="k">12 نوفمبر</span></div><span class="badge ok">تم الحل</span></div>
+ <b style="font-size:13px">أسئلة شائعة</b>
+ <div class="menu faq"><div><span>إزاي أفعّل الضمان؟</span><svg class="ic muted"><use href="#i-chev"/></svg></div><div><span>سياسة الإرجاع والاستبدال</span><svg class="ic muted"><use href="#i-chev"/></svg></div></div>
+</div>
+<div class="tab"><span><svg><use href="#i-home"/></svg>الرئيسية</span><span><svg><use href="#i-grid"/></svg>الأقسام</span><span><svg><use href="#i-cart"/></svg>السلة</span><span class="on"><svg><use href="#i-help"/></svg>الدعم</span><span><svg><use href="#i-user"/></svg>حسابي</span></div>
+</div></div><p>10 · الدعم الفني · iOS</p></div>
+
+<!-- 11 Support chat -->
+<div class="dev"><div class="ph and"><div class="sc"><div class="sb"><span>9:41</span><span>▼ ▮</span></div><div class="cam"></div>
+<div class="body">
+ <div class="agent"><div class="icb"><svg><use href="#i-back"/></svg></div><div class="av">س</div><div style="flex:1"><b>سارة · الدعم الفني</b><br><span class="k"><i class="online"></i> متصلة الآن · تذكرة #T-3391</span></div></div>
+ <div class="ordref"><svg class="ic" style="width:32px;height:32px"><use href="#p-bp"/></svg><span style="flex:1">طلب #MA-19870 · جهاز ضغط M3</span><span class="badge ok">في الضمان</span></div>
+ <div class="chat">
+  <div class="msg out">الجهاز بيطلع Err 2 كل ما أقيس<small>2:14 م ✓✓</small></div>
+  <div class="msg in">ده معناه إن الكُم مش مربوط كويس. اتأكد إنه فوق الكوع بـ 2 سم وإن الخرطوم مش متني.<small>2:15 م</small></div>
+  <div class="msg out">جربت ولسه نفس الخطأ<small>2:17 م ✓✓</small></div>
+  <div class="msg in">تمام، الجهاز في الضمان. ممكن نبعت مندوب يستبدله بجهاز جديد بكرة بدون أي رسوم.<small>2:18 م</small></div>
+ </div>
+ <div class="qr"><span>أيوه، استبدله</span><span>عاوز فني يكلمني</span></div>
+ <div class="compose"><div class="icb"><svg><use href="#i-clip"/></svg></div><div class="inp"><span class="muted">اكتب رسالتك…</span></div><div class="send"><svg class="ic"><use href="#i-send"/></svg></div></div>
+</div></div></div><p>11 · محادثة الدعم · Android</p></div>
+
+</div>
+</div></section>
+
+<section class="band" id="web" style="padding-top:0"><div class="wrap">
+<h2>الموقع الإلكتروني</h2>
+<p class="sub">نفس المكونات ونفس الألوان، مقاسات سطح المكتب.</p>
+
+<!-- Web: Home -->
+<div class="br">
+ <div class="chrome"><i></i><i></i><i></i><span>medaqua.store</span></div>
+ <div class="nav"><span class="logo">MedAqua</span><a class="h" href="#">أجهزة القياس</a><a class="h" href="#">التنفس</a><a class="h" href="#">الحركة</a><a class="h" href="#">طلبات الجملة</a><span class="sp"></span><div class="inp"><svg class="ic"><use href="#i-search"/></svg><span class="muted">ابحث…</span></div><span class="btn">السلة (3)</span></div>
+ <div class="wh"><div><h3>معدات طبية معتمدة، والتوصيل خلال 24 ساعة</h3><p>أكثر من 4,000 منتج من علامات معتمدة، بضمان رسمي، وأسعار خاصة للعيادات والمستشفيات.</p><span class="btn" style="padding:12px 24px">تسوق الآن</span> <span class="btn ghost" style="padding:12px 24px">افتح حساب منشأة</span>
+ <div class="stats"><div><b>4,000+</b><small>منتج</small></div><div><b>24 ساعة</b><small>توصيل القاهرة والجيزة</small></div><div><b>عامين</b><small>ضمان</small></div></div></div>
+ <div class="wpic"><svg><use href="#p-st"/></svg></div></div>
+ <div class="sec"><b>الأكثر مبيعاً</b><a>عرض الكل</a></div>
+ <div class="wgrid">
+  <div class="pc"><span class="badge cor">-20%</span><div class="im"><svg><use href="#p-bp"/></svg></div><b>جهاز ضغط ذراع ذكي</b><div class="pr"><span class="price">1,250 ج.م</span><span class="add">+</span></div></div>
+  <div class="pc"><div class="im"><svg><use href="#p-st"/></svg></div><b>سماعة طبية Littmann</b><div class="pr"><span class="price">890 ج.م</span><span class="add">+</span></div></div>
+  <div class="pc"><div class="im"><svg><use href="#p-nb"/></svg></div><b>جهاز نيبولايزر</b><div class="pr"><span class="price">780 ج.م</span><span class="add">+</span></div></div>
+  <div class="pc"><div class="im"><svg><use href="#p-wc"/></svg></div><b>كرسي متحرك قابل للطي</b><div class="pr"><span class="price">4,900 ج.م</span><span class="add">+</span></div></div>
+ </div>
+ <div class="foot"><div><b>MedAqua</b><p>معدات ومستلزمات طبية معتمدة.</p></div><div><b>تسوق</b><p>أجهزة القياس</p><p>التنفس</p><p>المستهلكات</p></div><div><b>المساعدة</b><p>الدعم الفني</p><p>الضمان</p><p>الإرجاع</p></div><div><b>تواصل</b><p>16xxx</p><p>support@medaqua.store</p></div></div>
+</div>
+
+<!-- Web: Category -->
+<div class="br">
+ <div class="chrome"><i></i><i></i><i></i><span>medaqua.store/devices/monitoring</span></div>
+ <div class="nav"><span class="logo">MedAqua</span><span class="sp"></span><span class="muted" style="font-size:14px">الرئيسية / أجهزة القياس</span></div>
+ <div class="wshop">
+  <aside class="side">
+   <div><h4>النوع</h4><div class="ck on"><i></i>ضغط (24)</div><div class="ck on"><i></i>سكر (18)</div><div class="ck"><i></i>أكسجين (15)</div><div class="ck"><i></i>حرارة (29)</div></div>
+   <div><h4>السعر</h4><div class="range"></div><span class="muted">300 – 1,500 ج.م</span></div>
+   <div><h4>العلامة</h4><div class="ck on"><i></i>Omron</div><div class="ck"><i></i>Beurer</div><div class="ck"><i></i>Accu-Chek</div></div>
+   <div class="ck on"><i></i>متوفر للتوصيل غداً</div>
+  </aside>
+  <div>
+   <div class="top" style="margin-bottom:12px"><b>42 منتج</b><div class="chips"><span class="on">الأكثر مبيعاً</span><span>الأقل سعراً</span><span>الأعلى تقييماً</span></div></div>
+   <div class="wgrid" style="padding:0;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">
+    <div class="pc"><div class="im"><svg><use href="#p-bp"/></svg></div><b>جهاز ضغط M3</b><span class="stars">★★★★★</span><div class="pr"><span class="price">1,250 ج.م</span><span class="add">+</span></div></div>
+    <div class="pc"><div class="im"><svg><use href="#p-gl"/></svg></div><b>جهاز سكر Performa</b><span class="stars">★★★★☆</span><div class="pr"><span class="price">560 ج.م</span><span class="add">+</span></div></div>
+    <div class="pc"><div class="im"><svg><use href="#p-bp"/></svg></div><b>جهاز ضغط معصم</b><span class="stars">★★★★☆</span><div class="pr"><span class="price">890 ج.م</span><span class="add">+</span></div></div>
+    <div class="pc"><div class="im"><svg><use href="#p-gl"/></svg></div><b>شرائط سكر × 50</b><span class="stars">★★★★★</span><div class="pr"><span class="price">320 ج.م</span><span class="add">+</span></div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- Web: Support -->
+<div class="br">
+ <div class="chrome"><i></i><i></i><i></i><span>medaqua.store/support</span></div>
+ <div class="nav"><span class="logo">MedAqua</span><span class="sp"></span><span class="btn">تذكرة جديدة</span></div>
+ <div class="wsup">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="help-hero"><b style="font-size:22px">مركز الدعم الفني</b><span>متوسط الرد أقل من 3 دقائق · 9 ص – 11 م يومياً</span></div>
+   <div class="chan"><div><svg class="ic"><use href="#i-chat"/></svg>محادثة مباشرة</div><div><svg class="ic"><use href="#i-wa"/></svg>واتساب</div><div><svg class="ic"><use href="#i-mail"/></svg>بريد إلكتروني</div></div>
+   <b>أسئلة شائعة</b>
+   <div class="menu faq"><div><span>إزاي أفعّل ضمان الجهاز؟</span><svg class="ic muted"><use href="#i-chev"/></svg></div><div><span>المنتجات اللي محتاجة روشتة</span><svg class="ic muted"><use href="#i-chev"/></svg></div><div><span>سياسة الإرجاع خلال 14 يوم</span><svg class="ic muted"><use href="#i-chev"/></svg></div><div><span>الفواتير الضريبية للمنشآت</span><svg class="ic muted"><use href="#i-chev"/></svg></div><div><span>طلب فني تركيب أو صيانة</span><svg class="ic muted"><use href="#i-chev"/></svg></div></div>
+  </div>
+  <div class="chat">
+   <div class="agent"><div class="av">س</div><div><b>سارة · الدعم الفني</b><br><span class="k"><i class="online"></i> متصلة الآن</span></div></div>
+   <div class="msg in">أهلاً! اختار الطلب اللي محتاج مساعدة فيه.<small>2:10 م</small></div>
+   <div class="ordref">طلب #MA-19870 · جهاز ضغط M3</div>
+   <div class="msg out">الجهاز بيطلع Err 2<small>2:14 م ✓✓</small></div>
+   <div class="msg in">الجهاز في الضمان، هنستبدله بكرة بدون رسوم.<small>2:18 م</small></div>
+   <div class="compose" style="margin-top:auto"><div class="inp"><span class="muted">اكتب رسالتك…</span></div><div class="send"><svg class="ic"><use href="#i-send"/></svg></div></div>
+  </div>
+ </div>
+</div>
+<p class="note">الأسعار والأسماء والأرقام بيانات توضيحية.</p>
+</div></section>
+
+<section class="band" id="tokens" style="padding-top:0"><div class="wrap">
+<h2>الألوان</h2>
+<p class="sub">كل الألوان متعرفة كمتغيرات في أول styles.css.</p>
+<div class="pal">
+ <div class="sw"><div style="background:#00B5C8"></div><p>--aq أساسي<small>#00B5C8</small></p></div>
+ <div class="sw"><div style="background:#00D9C7"></div><p>--aq-2 تدرج<small>#00D9C7</small></p></div>
+ <div class="sw"><div style="background:#00879A"></div><p>--aq-dk ضغط<small>#00879A</small></p></div>
+ <div class="sw"><div style="background:#034C57"></div><p>--deep عناوين<small>#034C57</small></p></div>
+ <div class="sw"><div style="background:#D3F6F2"></div><p>--mint خلفيات<small>#D3F6F2</small></p></div>
+ <div class="sw"><div style="background:#FF6B5B"></div><p>--cor تنبيه<small>#FF6B5B</small></p></div>
+</div>
+</div></section>
+</main>
+</body>
+</html>
