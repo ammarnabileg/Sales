@@ -23,7 +23,16 @@
   .product { font-size: 8pt; line-height: 1.1; max-height: 2.2em; overflow: hidden; }
   .price { font-size: 8pt; font-weight: bold; }
   .label .bc { width: 100%; flex: 1; min-height: 0; object-fit: fill; image-rendering: pixelated; }
+  .products { max-width: 720px; margin: 0 auto 24px; background: #fff; padding: 16px 24px; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 6px; border-bottom: 1px solid #eee; text-align: right; }
+  td.code { direction: ltr; text-align: left; font-family: monospace; }
+  .row-actions { display: flex; gap: 6px; }
+  .row-actions a, .row-actions button { font-size: 13px; padding: 4px 10px; border-radius: 4px; text-decoration: none; }
+  .row-actions a { background: #2563eb; color: #fff; }
+  .row-actions button { background: #dc2626; }
   @media print {
+    .products { display: none; }
     @page { margin: 0; size: {{ width }}mm {{ height }}mm; }
     body { background: #fff; }
     .panel { display: none; }
@@ -46,17 +55,38 @@
         </select>
       </label>
       <label>الكود <input name="code" value="{{ form.code or '' }}" dir="ltr">
-        <span class="hint">سيبه فاضي وهيتعمل تلقائي</span></label>
+        <span class="hint">سيبه فاضي: لو المنتج متسجل هياخد كوده، لو جديد هيتعمل كود جديد</span></label>
       <label>السعر (اختياري) <input name="price" value="{{ form.price or '' }}"></label>
       <label>عدد الملصقات <input name="qty" type="number" min="1" max="500" value="{{ form.qty or 1 }}"></label>
       <label>عرض الملصق (مم) <input name="width" type="number" min="20" max="150" value="{{ form.width or 50 }}"></label>
       <label>ارتفاع الملصق (مم) <input name="height" type="number" min="15" max="150" value="{{ form.height or 30 }}"></label>
     </div>
     <div class="actions">
-      <button type="submit">توليد</button>
+      <button type="submit">حفظ وتوليد</button>
+      <a href="/" style="align-self:center;font-size:14px">منتج جديد</a>
       {% if svg %}<button type="button" class="alt" onclick="window.print()">طباعة</button>{% endif %}
     </div>
   </form>
+</div>
+
+<div class="products">
+  <h2 style="margin-top:0;font-size:18px">المنتجات المحفوظة ({{ products|length }})</h2>
+  <input id="q" placeholder="بحث بالاسم أو الكود..." style="width:100%;box-sizing:border-box;margin-bottom:8px"
+         oninput="for(const r of document.querySelectorAll('#ptable tbody tr'))r.style.display=r.textContent.includes(this.value)?'':'none'">
+  {% if products %}
+  <table id="ptable">
+    <thead><tr><th>الشركة</th><th>المنتج</th><th>الكود</th><th>السعر</th><th></th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr><td>{{ p.company }}</td><td>{{ p.name }}</td><td class="code">{{ p.code }}</td><td>{{ p.price }}</td>
+        <td><div class="row-actions">
+          <a href="/?id={{ p.id }}">طباعة</a>
+          <form method="post" action="/delete/{{ p.id }}" onsubmit="return confirm('حذف {{ p.name }}؟')"><button>حذف</button></form>
+        </div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="hint">لسه مفيش منتجات.</p>{% endif %}
 </div>
 
 {% if svg %}
