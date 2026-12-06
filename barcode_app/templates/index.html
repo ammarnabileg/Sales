@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مولد الباركود</title>
+<style>
+  body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111; }
+  .panel { max-width: 720px; margin: 24px auto; background: #fff; padding: 20px 24px; border-radius: 8px; }
+  h1 { margin-top: 0; font-size: 22px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+  input, select { padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; }
+  .hint { color: #666; font-size: 12px; }
+  .actions { margin-top: 16px; display: flex; gap: 8px; }
+  button { padding: 10px 18px; font-size: 15px; border: 0; border-radius: 4px; cursor: pointer; background: #111; color: #fff; }
+  button.alt { background: #2563eb; }
+  .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 12px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 4mm; justify-content: center; padding: 16px; }
+  .label { width: {{ width }}mm; height: {{ height }}mm; background: #fff; border: 1px dashed #bbb;
+           box-sizing: border-box; padding: 1mm; display: flex; flex-direction: column;
+           align-items: center; justify-content: space-between; overflow: hidden; text-align: center; }
+  .company { font-size: 8pt; font-weight: bold; line-height: 1.1; }
+  .product { font-size: 8pt; line-height: 1.1; max-height: 2.2em; overflow: hidden; }
+  .price { font-size: 8pt; font-weight: bold; }
+  .label .bc { width: 100%; flex: 1; min-height: 0; object-fit: fill; image-rendering: pixelated; }
+  @media print {
+    @page { margin: 0; size: {{ width }}mm {{ height }}mm; }
+    body { background: #fff; }
+    .panel { display: none; }
+    .sheet { padding: 0; gap: 0; display: block; }
+    .label { border: 0; page-break-after: always; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>مولد وطباعة الباركود</h1>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <div class="grid">
+      <label>اسم الشركة <input name="company" value="{{ form.company or '' }}" required></label>
+      <label>اسم المنتج <input name="product" value="{{ form.product or '' }}" required></label>
+      <label>نوع الباركود
+        <select name="kind">
+          {% for k, v in types.items() %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>الكود <input name="code" value="{{ form.code or '' }}" dir="ltr">
+        <span class="hint">سيبه فاضي وهيتعمل تلقائي</span></label>
+      <label>السعر (اختياري) <input name="price" value="{{ form.price or '' }}"></label>
+      <label>عدد الملصقات <input name="qty" type="number" min="1" max="500" value="{{ form.qty or 1 }}"></label>
+      <label>عرض الملصق (مم) <input name="width" type="number" min="20" max="150" value="{{ form.width or 50 }}"></label>
+      <label>ارتفاع الملصق (مم) <input name="height" type="number" min="15" max="150" value="{{ form.height or 30 }}"></label>
+    </div>
+    <div class="actions">
+      <button type="submit">توليد</button>
+      {% if svg %}<button type="button" class="alt" onclick="window.print()">طباعة</button>{% endif %}
+    </div>
+  </form>
+</div>
+
+{% if svg %}
+<div class="sheet">
+  {% for _ in labels %}
+  <div class="label">
+    {% if company %}<div class="company">{{ company }}</div>{% endif %}
+    <div class="product">{{ product }}</div>
+    {{ svg | safe }}
+    {% if price %}<div class="price">{{ price }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+</body>
+</html>
