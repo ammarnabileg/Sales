@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>مولد الباركود</title>
+<title>مولد الباركود / Barcode Generator</title>
 <style>
   body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111; }
   .panel { max-width: 960px; margin: 24px auto; background: #fff; padding: 20px 24px; border-radius: 8px; }
@@ -32,6 +32,12 @@
   .green { background: #16a34a; } .orange { background: #ea580c; }
   .filters { display: flex; gap: 8px; margin-bottom: 8px; }
   .filters input, .filters select { flex: 1; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .lists h3 { font-size: 15px; margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: #f3f4f6; border-radius: 12px;
+          padding: 2px 4px 2px 10px; font-size: 12px; margin: 0; }
+  .chip button { background: none; color: #dc2626; padding: 0 4px; font-size: 14px; }
   .sheet { display: flex; flex-wrap: wrap; gap: 4mm; justify-content: center; padding: 16px; }
   .label { width: {{ width }}mm; height: {{ height }}mm; background: #fff; border: 1px dashed #bbb;
            box-sizing: border-box; padding: 1mm; display: flex; flex-direction: column;
@@ -55,9 +61,9 @@
 
 <div class="panel">
   {% if edit %}
-    <h1>تعديل: {{ edit.name }}</h1>
+    <h1>تعديل / Edit: {{ edit.name }}</h1>
   {% else %}
-    <h1>منتج جديد</h1>
+    <h1>منتج جديد / New Product</h1>
   {% endif %}
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
   {% if message %}<div class="message">{{ message }}</div>{% endif %}
@@ -65,61 +71,61 @@
   {% set v = edit if edit else form %}
   <form method="post" action="{{ '/edit/%d' % edit.id if edit else '/' }}">
     <div class="grid">
-      <label>اسم الشركة <input name="company" value="{{ v.company or '' }}" required></label>
-      <label>اسم المنتج <input name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
-      <label>السعر <input name="price" value="{{ v.price or '' }}"></label>
-      <label>الفئة <input name="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب جديدة"></label>
-      <label>البراند <input name="brand" list="brands" value="{{ v.brand or '' }}" placeholder="اختار أو اكتب جديد"></label>
-      <label>الكمية في المخزن <input name="stock" type="number" min="0" value="{{ v.stock if (v.stock is defined and v.stock is not none and v.stock != "") else 1 }}">
-        {% if not edit %}<span class="hint">أول مرة هيطبع ملصقات بعدد الكمية دي</span>{% endif %}</label>
+      <label>اسم الشركة / Company <input name="company" value="{{ v.company or '' }}" required></label>
+      <label>اسم المنتج / Product <input name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
+      <label>السعر / Price <input name="price" value="{{ v.price or '' }}"></label>
+      <label>الفئة / Category <input name="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
+      <label>البراند / Brand <input name="brand" list="brands" value="{{ v.brand or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
+      <label>الكمية في المخزن / Stock <input name="stock" type="number" min="0" value="{{ v.stock if (v.stock is defined and v.stock is not none and v.stock != "") else 1 }}">
+        {% if not edit %}<span class="hint">أول مرة هيطبع ملصقات بعدد الكمية دي / Prints this many labels the first time</span>{% endif %}</label>
       {% if edit %}
-        <label>الكود <input value="{{ edit.code }}" dir="ltr" disabled>
-          <span class="hint">الكود مقفول بعد الحفظ عشان الملصقات اللي اتطبعت قبل كده ماتبقاش غلط</span></label>
+        <label>الكود / Code <input value="{{ edit.code }}" dir="ltr" disabled>
+          <span class="hint">الكود مقفول بعد الحفظ / Code is locked after saving</span></label>
       {% else %}
-        <label>نوع الباركود
+        <label>نوع الباركود / Barcode type
           <select name="kind">
             {% for k, t in types.items() %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ t }}</option>{% endfor %}
           </select>
         </label>
-        <label>الكود <input name="code" value="{{ form.code or '' }}" dir="ltr">
-          <span class="hint">سيبه فاضي ويتعمل كود جديد تلقائي</span></label>
+        <label>الكود / Code <input name="code" value="{{ form.code or '' }}" dir="ltr">
+          <span class="hint">سيبه فاضي ويتعمل تلقائي / Leave empty to auto-generate</span></label>
       {% endif %}
     </div>
     <div class="actions">
       {% if edit %}
-        <button type="submit">حفظ التعديل</button>
-        <a href="/">إلغاء</a>
+        <button type="submit">حفظ التعديل / Save</button>
+        <a href="/">إلغاء / Cancel</a>
       {% else %}
-        <button type="submit">حفظ وطباعة</button>
+        <button type="submit">حفظ وطباعة / Save & Print</button>
       {% endif %}
-      {% if svg %}<button type="button" class="alt" onclick="window.print()">طباعة تاني</button>{% endif %}
+      {% if svg %}<button type="button" class="alt" onclick="window.print()">طباعة تاني / Print again</button>{% endif %}
     </div>
   </form>
 </div>
 
 <div class="panel">
-  <h2>مقاس الملصق</h2>
+  <h2>مقاس الملصق / Label size</h2>
   <form method="post" action="/settings" class="settings">
-    <label>العرض (مم) <input name="width" type="number" min="15" max="150" value="{{ width }}"></label>
-    <label>الارتفاع (مم) <input name="height" type="number" min="15" max="150" value="{{ height }}"></label>
-    <button type="submit">حفظ المقاس</button>
+    <label>العرض / Width (mm) <input name="width" type="number" min="15" max="150" value="{{ width }}"></label>
+    <label>الارتفاع / Height (mm) <input name="height" type="number" min="15" max="150" value="{{ height }}"></label>
+    <button type="submit">حفظ المقاس / Save size</button>
   </form>
   <p class="hint">لو اسم الصفحة أو الرابط ظهروا في الطباعة: في شاشة الطباعة افتح More settings وشيل العلامة من Headers and footers، وخلي Margins = None.</p>
 </div>
 
 <div class="panel" id="products">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <h2 style="margin:0">المنتجات ({{ products|length }}) — إجمالي القطع في المخزن: {{ total_stock }}</h2>
-    <a class="small green" href="/export.xlsx" style="padding:8px 14px">تصدير Excel</a>
+    <h2 style="margin:0">المنتجات / Products ({{ products|length }}) — إجمالي المخزن / Total stock: {{ total_stock }}</h2>
+    <a class="small green" href="/export.xlsx" style="padding:8px 14px">تصدير / Export Excel</a>
   </div>
   <div class="filters">
-    <input id="q" placeholder="بحث بالاسم أو الكود...">
-    <select id="fc"><option value="">كل الفئات</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
-    <select id="fb"><option value="">كل البراندات</option>{% for b in brands %}<option>{{ b }}</option>{% endfor %}</select>
+    <input id="q" placeholder="بحث / Search...">
+    <select id="fc"><option value="">كل الفئات / All categories</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <select id="fb"><option value="">كل البراندات / All brands</option>{% for b in brands %}<option>{{ b }}</option>{% endfor %}</select>
   </div>
   {% if products %}
   <table id="ptable">
-    <thead><tr><th>المنتج</th><th>الفئة</th><th>البراند</th><th>الكود</th><th>السعر</th><th>الكمية</th><th></th></tr></thead>
+    <thead><tr><th>المنتج<br>Product</th><th>الفئة<br>Category</th><th>البراند<br>Brand</th><th>الكود<br>Code</th><th>السعر<br>Price</th><th>الكمية<br>Stock</th><th></th></tr></thead>
     <tbody>
     {% for p in products %}
       <tr data-cat="{{ p.category }}" data-brand="{{ p.brand }}">
@@ -129,23 +135,50 @@
         <td class="stock {% if p.stock == 0 %}zero{% endif %}">{{ p.stock }}</td>
         <td><div class="row-actions">
           <form method="post" action="/stock/{{ p.id }}" title="زود أو قلل الكمية">
-            <span class="hint">مخزن</span><input type="number" name="delta" value="1">
+            <span class="hint">مخزن<br>Stock</span><input type="number" name="delta" value="1">
             <button class="small green" name="go" onclick="this.form.delta.value=Math.abs(this.form.delta.value)">+</button>
             <button class="small orange" onclick="this.form.delta.value=-Math.abs(this.form.delta.value)">−</button>
           </form>
           <form method="get" action="/">
             <input type="hidden" name="id" value="{{ p.id }}">
-            <span class="hint">ملصقات</span><input type="number" name="qty" min="1" max="500" value="1" title="عدد الملصقات">
-            <button class="small blue">طباعة</button>
+            <span class="hint">ملصقات<br>Labels</span><input type="number" name="qty" min="1" max="500" value="1" title="عدد الملصقات">
+            <button class="small blue">طباعة / Print</button>
           </form>
-          <a class="small gray" href="/edit/{{ p.id }}">تعديل</a>
-          <form method="post" action="/delete/{{ p.id }}" onsubmit="return confirm('حذف {{ p.name }}؟')"><button class="small red">حذف</button></form>
+          <a class="small gray" href="/edit/{{ p.id }}">تعديل / Edit</a>
+          <form method="post" action="/delete/{{ p.id }}" onsubmit="return confirm('حذف {{ p.name }}؟')"><button class="small red">حذف / Del</button></form>
         </div></td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
-  {% else %}<p class="hint">لسه مفيش منتجات.</p>{% endif %}
+  {% else %}<p class="hint">لسه مفيش منتجات / No products yet.</p>{% endif %}
+</div>
+
+<div class="panel" id="lists">
+  <h2>الفئات والبراندات / Categories & Brands</h2>
+  <div class="lists">
+  {% for kind, title, items, first, second in [
+       ("categories", "الفئات / Categories", categories, "ar", "en"),
+       ("brands", "البراندات / Brands", brands, "en", "ar")] %}
+    <div>
+      <h3>{{ title }} ({{ items|length }})</h3>
+      <form method="post" action="/lists/{{ kind }}/add" class="settings">
+        {% for lang in (first, second) %}
+        <input name="{{ lang }}" placeholder="{{ 'عربي' if lang == 'ar' else 'English' }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}" style="width:120px">
+        {% endfor %}
+        <button class="small green" style="padding:8px 12px">إضافة / Add</button>
+      </form>
+      <div class="chips">
+        {% for n in items %}
+        <form method="post" action="/lists/{{ kind }}/delete" class="chip" onsubmit="return confirm('حذف / Delete: {{ n }}؟')">
+          <input type="hidden" name="name" value="{{ n }}">{{ n }} <button title="حذف / Delete">×</button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+  <p class="hint">الحذف من هنا بيشيل الاسم من القائمة بس، المنتجات اللي عليه مش بتتغير / Deleting only removes the suggestion; products keep their value.</p>
 </div>
 
 {% if svg %}

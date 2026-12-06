@@ -13,28 +13,12 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+import lists
+
 app = Flask(__name__)
 
 TYPES = {"ean13": "EAN-13", "code128": "Code 128"}
 DB_PATH = os.environ.get("BARCODE_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "products.db"))
-
-SEED_CATEGORIES = [
-    "لابتوب", "كمبيوتر مكتبي", "شاشات", "بروسيسور", "كروت شاشة", "مازربورد", "رامات",
-    "هارد HDD", "SSD", "باور سبلاي", "كيسات", "تبريد", "كيبورد", "ماوس", "سماعات",
-    "ميكروفون", "كاميرا ويب", "طابعات", "أحبار وتونر", "راوتر", "سويتش", "كروت شبكة",
-    "كابلات", "فلاشات وميموري كارد", "هارد خارجي", "UPS", "شنط", "اكسسوارات", "سوفتوير",
-]
-SEED_BRANDS = [
-    "Dell", "HP", "Lenovo", "Asus", "Acer", "MSI", "Apple", "Samsung", "Toshiba", "Huawei",
-    "Microsoft", "Gigabyte", "ASRock", "Intel", "AMD", "NVIDIA", "Kingston", "Corsair",
-    "G.Skill", "Crucial", "Western Digital", "Seagate", "SanDisk", "Transcend", "ADATA",
-    "Lexar", "Team Group", "Cooler Master", "Thermaltake", "NZXT", "DeepCool", "be quiet!",
-    "Arctic", "Lian Li", "Logitech", "Razer", "HyperX", "SteelSeries", "Redragon", "A4Tech",
-    "Genius", "Canon", "Epson", "Brother", "Xerox", "TP-Link", "D-Link", "Cisco", "Ubiquiti",
-    "Tenda", "Mercusys", "Netgear", "APC", "LG", "BenQ", "ViewSonic", "AOC", "Philips",
-    "Xiaomi", "Anker", "Ugreen", "Zotac", "Palit", "Sapphire", "PowerColor", "EVGA",
-]
-
 
 # ---------------------------------------------------------------- database
 def db():
@@ -66,10 +50,18 @@ def init_db(conn):
                      ("brand", "TEXT NOT NULL DEFAULT ''")):
         if col not in cols:  # upgrade databases created by older versions
             conn.execute(f"ALTER TABLE products ADD COLUMN {col} {ddl}")
-    if not conn.execute("SELECT 1 FROM categories LIMIT 1").fetchone():
-        conn.executemany("INSERT OR IGNORE INTO categories VALUES (?)", [(c,) for c in SEED_CATEGORIES])
-    if not conn.execute("SELECT 1 FROM brands LIMIT 1").fetchone():
-        conn.executemany("INSERT OR IGNORE INTO brands VALUES (?)", [(b,) for b in SEED_BRANDS])
+    version = conn.execute("SELECT value FROM settings WHERE key='lists_version'").fetchone()
+    if version is None or int(version[0]) < 2:
+        # rename Arabic-only categories / English-only brands from v1 to bilingual names
+        for table, column, mapping in (("categories", "category", lists.RENAME_CATEGORIES),
+                                       ("brands", "brand", lists.RENAME_BRANDS)):
+            for old, new in mapping.items():
+                if old != new:
+                    conn.execute(f"DELETE FROM {table} WHERE name=?", (old,))
+                    conn.execute(f"UPDATE products SET {column}=? WHERE {column}=?", (new, old))
+        conn.executemany("INSERT OR IGNORE INTO categories VALUES (?)", [(c,) for c in lists.SEED_CATEGORIES])
+        conn.executemany("INSERT OR IGNORE INTO brands VALUES (?)", [(b,) for b in lists.SEED_BRANDS])
+        conn.execute("INSERT OR REPLACE INTO settings VALUES ('lists_version', '2')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('width', '50')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('height', '30')")
     conn.commit()
@@ -291,6 +283,28 @@ def export_excel():
     return send_file(buf, as_attachment=True,
                      download_name=f"products_{datetime.now():%Y-%m-%d}.xlsx",
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+@app.post("/lists/<kind>/add")
+def list_add(kind):
+    if kind not in ("categories", "brands"):
+        return redirect(url_for("index"))
+    ar, en = request.form.get("ar", "").strip(), request.form.get("en", "").strip()
+    if not ar and not en:
+        return render(error="اكتب الاسم بالعربي أو بالإنجليزي / Enter a name")
+    name = lists.category_label(ar, en) if kind == "categories" else lists.brand_label(en, ar)
+    db().execute(f"INSERT OR IGNORE INTO {kind} VALUES (?)", (name,))
+    db().commit()
+    return render(message=f"اتضاف / Added: {name}")
+
+
+@app.post("/lists/<kind>/delete")
+def list_delete(kind):
+    if kind in ("categories", "brands"):
+        # products keep their text; the name only leaves the suggestion list
+        db().execute(f"DELETE FROM {kind} WHERE name=?", (request.form.get("name", ""),))
+        db().commit()
+    return redirect(url_for("index") + "#lists")
 
 
 @app.post("/delete/<int:pid>")
