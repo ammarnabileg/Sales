@@ -108,7 +108,10 @@
 </div>
 
 <div class="panel" id="products">
-  <h2>المنتجات ({{ products|length }}) — إجمالي القطع في المخزن: {{ total_stock }}</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="margin:0">المنتجات ({{ products|length }}) — إجمالي القطع في المخزن: {{ total_stock }}</h2>
+    <a class="small green" href="/export.xlsx" style="padding:8px 14px">تصدير Excel</a>
+  </div>
   <div class="filters">
     <input id="q" placeholder="بحث بالاسم أو الكود...">
     <select id="fc"><option value="">كل الفئات</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>

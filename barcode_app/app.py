@@ -4,10 +4,14 @@ import io
 import os
 import random
 import sqlite3
+from datetime import datetime
 
 import barcode
 from barcode.writer import ImageWriter
-from flask import Flask, g, redirect, render_template, request, url_for
+from flask import Flask, g, redirect, render_template, request, send_file, url_for
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 app = Flask(__name__)
 
@@ -250,6 +254,43 @@ def save_settings():
                      (str(to_int(request.form.get(key), default=50, lo=15, hi=150)), key))
     db().commit()
     return render(message="اتحفظ مقاس الملصق.")
+
+
+@app.get("/export.xlsx")
+def export_excel():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "المنتجات"
+    ws.sheet_view.rightToLeft = True
+    ws.append(["الشركة", "المنتج", "الفئة", "البراند", "الكود", "نوع الباركود", "السعر", "الكمية", "تاريخ الإضافة"])
+    for cell in ws[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="111111")
+    rows = db().execute("SELECT * FROM products ORDER BY category, brand, name").fetchall()
+    for r in rows:
+        price = r["price"]
+        try:
+            price = float(price) if price else None
+        except ValueError:
+            pass  # keep text prices such as "150 ج" as they are
+        ws.append([r["company"], r["name"], r["category"], r["brand"], r["code"],
+                   TYPES.get(r["kind"], r["kind"]), price, r["stock"], r["created_at"]])
+    for row in ws.iter_rows(min_row=2, min_col=5, max_col=5):
+        row[0].number_format = "@"  # codes as text: Excel would show 6221234567890 as 6.22E+12
+    ws.append([])
+    ws.append(["", "", "", "", "", "", "الإجمالي", f"=SUM(H2:H{len(rows) + 1})"])
+    ws.cell(ws.max_row, 7).font = Font(bold=True)
+    ws.cell(ws.max_row, 8).font = Font(bold=True)
+    for i, width in enumerate([18, 32, 16, 16, 18, 12, 10, 10, 20], start=1):
+        ws.column_dimensions[get_column_letter(i)].width = width
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:I{len(rows) + 1}"
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True,
+                     download_name=f"products_{datetime.now():%Y-%m-%d}.xlsx",
+                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
 @app.post("/delete/<int:pid>")
