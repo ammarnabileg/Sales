@@ -5,38 +5,44 @@
 <title>مولد الباركود</title>
 <style>
   body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111; }
-  .panel { max-width: 720px; margin: 24px auto; background: #fff; padding: 20px 24px; border-radius: 8px; }
+  .panel { max-width: 960px; margin: 24px auto; background: #fff; padding: 20px 24px; border-radius: 8px; }
   h1 { margin-top: 0; font-size: 22px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  h2 { margin-top: 0; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; }
   label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
   input, select { padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; }
   .hint { color: #666; font-size: 12px; }
-  .actions { margin-top: 16px; display: flex; gap: 8px; }
+  .actions { margin-top: 16px; display: flex; gap: 8px; align-items: center; }
   button { padding: 10px 18px; font-size: 15px; border: 0; border-radius: 4px; cursor: pointer; background: #111; color: #fff; }
   button.alt { background: #2563eb; }
   .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 12px; }
+  .message { background: #dcfce7; color: #166534; padding: 10px; border-radius: 4px; margin-bottom: 12px; }
+  .settings { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+  .settings input { width: 80px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 6px; border-bottom: 1px solid #eee; text-align: right; vertical-align: middle; }
+  td.code { direction: ltr; text-align: left; font-family: monospace; }
+  td.stock { font-weight: bold; text-align: center; }
+  td.stock.zero { color: #dc2626; }
+  .row-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .row-actions form { display: flex; gap: 4px; margin: 0; align-items: center; }
+  .row-actions input { width: 55px; padding: 3px; font-size: 13px; }
+  .small { font-size: 13px; padding: 4px 10px; border-radius: 4px; text-decoration: none; color: #fff; display: inline-block; }
+  .blue { background: #2563eb; } .gray { background: #6b7280; } .red { background: #dc2626; }
+  .green { background: #16a34a; } .orange { background: #ea580c; }
+  .filters { display: flex; gap: 8px; margin-bottom: 8px; }
+  .filters input, .filters select { flex: 1; }
   .sheet { display: flex; flex-wrap: wrap; gap: 4mm; justify-content: center; padding: 16px; }
   .label { width: {{ width }}mm; height: {{ height }}mm; background: #fff; border: 1px dashed #bbb;
            box-sizing: border-box; padding: 1mm; display: flex; flex-direction: column;
            align-items: center; justify-content: space-between; overflow: hidden; text-align: center; }
-  .company { font-size: 8pt; font-weight: bold; line-height: 1.1; }
-  .product { font-size: 8pt; line-height: 1.1; max-height: 2.2em; overflow: hidden; }
-  .price { font-size: 8pt; font-weight: bold; }
+  .label .company { font-size: 8pt; font-weight: bold; line-height: 1.1; }
+  .label .product { font-size: 8pt; line-height: 1.1; max-height: 2.2em; overflow: hidden; }
+  .label .price { font-size: 8pt; font-weight: bold; }
   .label .bc { width: 100%; flex: 1; min-height: 0; object-fit: fill; image-rendering: pixelated; }
-  .products { max-width: 720px; margin: 0 auto 24px; background: #fff; padding: 16px 24px; border-radius: 8px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 6px; border-bottom: 1px solid #eee; text-align: right; }
-  td.code { direction: ltr; text-align: left; font-family: monospace; }
-  .row-actions { display: flex; gap: 6px; }
-  .row-actions a, .row-actions button { font-size: 13px; padding: 4px 10px; border-radius: 4px; text-decoration: none; }
-  .row-actions a { background: #2563eb; color: #fff; }
-  .row-actions button { color: #fff; }
-  .row-actions button { background: #dc2626; }
   @media print {
-    .products { display: none; }
     @page { margin: 0 !important; size: {{ width }}mm {{ height }}mm; }
-    html, body { margin: 0 !important; padding: 0 !important; }
-    body { background: #fff; }
+    html, body { margin: 0 !important; padding: 0 !important; background: #fff; }
     .panel { display: none; }
     .sheet { padding: 0; gap: 0; display: block; }
     .label { border: 0; page-break-after: always; break-after: page; }
@@ -44,54 +50,95 @@
 </style>
 </head>
 <body>
+<datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+<datalist id="brands">{% for b in brands %}<option value="{{ b }}">{% endfor %}</datalist>
+
 <div class="panel">
-  <h1>مولد وطباعة الباركود</h1>
+  {% if edit %}
+    <h1>تعديل: {{ edit.name }}</h1>
+  {% else %}
+    <h1>منتج جديد</h1>
+  {% endif %}
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
-  <form method="post">
+  {% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+  {% set v = edit if edit else form %}
+  <form method="post" action="{{ '/edit/%d' % edit.id if edit else '/' }}">
     <div class="grid">
-      <label>اسم الشركة <input name="company" value="{{ form.company or '' }}" required></label>
-      <label>اسم المنتج <input name="product" value="{{ form.product or '' }}" required></label>
-      <label>نوع الباركود
-        <select name="kind">
-          {% for k, v in types.items() %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
-        </select>
-      </label>
-      <label>الكود <input name="code" value="{{ form.code or '' }}" dir="ltr">
-        <span class="hint">سيبه فاضي: لو المنتج متسجل هياخد كوده، لو جديد هيتعمل كود جديد</span></label>
-      <label>السعر (اختياري) <input name="price" value="{{ form.price or '' }}"></label>
-      <label>عدد الملصقات <input name="qty" type="number" min="1" max="500" value="{{ form.qty or 1 }}"></label>
-      <label>عرض الملصق (مم) <input name="width" type="number" min="20" max="150" value="{{ form.width or 50 }}"></label>
-      <label>ارتفاع الملصق (مم) <input name="height" type="number" min="15" max="150" value="{{ form.height or 30 }}"></label>
+      <label>اسم الشركة <input name="company" value="{{ v.company or '' }}" required></label>
+      <label>اسم المنتج <input name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
+      <label>السعر <input name="price" value="{{ v.price or '' }}"></label>
+      <label>الفئة <input name="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب جديدة"></label>
+      <label>البراند <input name="brand" list="brands" value="{{ v.brand or '' }}" placeholder="اختار أو اكتب جديد"></label>
+      <label>الكمية في المخزن <input name="stock" type="number" min="0" value="{{ v.stock if (v.stock is defined and v.stock is not none and v.stock != "") else 1 }}">
+        {% if not edit %}<span class="hint">أول مرة هيطبع ملصقات بعدد الكمية دي</span>{% endif %}</label>
+      {% if edit %}
+        <label>الكود <input value="{{ edit.code }}" dir="ltr" disabled>
+          <span class="hint">الكود مقفول بعد الحفظ عشان الملصقات اللي اتطبعت قبل كده ماتبقاش غلط</span></label>
+      {% else %}
+        <label>نوع الباركود
+          <select name="kind">
+            {% for k, t in types.items() %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>الكود <input name="code" value="{{ form.code or '' }}" dir="ltr">
+          <span class="hint">سيبه فاضي ويتعمل كود جديد تلقائي</span></label>
+      {% endif %}
     </div>
     <div class="actions">
-      <button type="submit">حفظ وتوليد</button>
-      <a href="/" style="align-self:center;font-size:14px">منتج جديد</a>
-      {% if svg %}<button type="button" class="alt" onclick="window.print()">طباعة</button>{% endif %}
-    </div>
-    {% if svg %}<p class="hint">لو اسم الصفحة أو الرابط ظهروا في الطباعة: في شاشة الطباعة افتح "More settings / إعدادات إضافية" وشيل العلامة من "Headers and footers"، وخلي Margins = None. المتصفح بيفتكرها بعد كده.</p>{% endif %}
-    <div>
+      {% if edit %}
+        <button type="submit">حفظ التعديل</button>
+        <a href="/">إلغاء</a>
+      {% else %}
+        <button type="submit">حفظ وطباعة</button>
+      {% endif %}
+      {% if svg %}<button type="button" class="alt" onclick="window.print()">طباعة تاني</button>{% endif %}
     </div>
   </form>
 </div>
 
-<div class="products">
-  <h2 style="margin-top:0;font-size:18px">المنتجات المحفوظة ({{ products|length }})</h2>
-  <input id="q" placeholder="بحث بالاسم أو الكود..." style="width:100%;box-sizing:border-box;margin-bottom:8px"
-         oninput="for(const r of document.querySelectorAll('#ptable tbody tr'))r.style.display=r.textContent.includes(this.value)?'':'none'">
+<div class="panel">
+  <h2>مقاس الملصق</h2>
+  <form method="post" action="/settings" class="settings">
+    <label>العرض (مم) <input name="width" type="number" min="15" max="150" value="{{ width }}"></label>
+    <label>الارتفاع (مم) <input name="height" type="number" min="15" max="150" value="{{ height }}"></label>
+    <button type="submit">حفظ المقاس</button>
+  </form>
+  <p class="hint">لو اسم الصفحة أو الرابط ظهروا في الطباعة: في شاشة الطباعة افتح More settings وشيل العلامة من Headers and footers، وخلي Margins = None.</p>
+</div>
+
+<div class="panel" id="products">
+  <h2>المنتجات ({{ products|length }}) — إجمالي القطع في المخزن: {{ total_stock }}</h2>
+  <div class="filters">
+    <input id="q" placeholder="بحث بالاسم أو الكود...">
+    <select id="fc"><option value="">كل الفئات</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <select id="fb"><option value="">كل البراندات</option>{% for b in brands %}<option>{{ b }}</option>{% endfor %}</select>
+  </div>
   {% if products %}
   <table id="ptable">
-    <thead><tr><th>الشركة</th><th>المنتج</th><th>الكود</th><th>السعر</th><th></th></tr></thead>
+    <thead><tr><th>المنتج</th><th>الفئة</th><th>البراند</th><th>الكود</th><th>السعر</th><th>الكمية</th><th></th></tr></thead>
     <tbody>
     {% for p in products %}
-      <tr><td>{{ p.company }}</td><td>{{ p.name }}</td><td class="code">{{ p.code }}</td><td>{{ p.price }}</td>
+      <tr data-cat="{{ p.category }}" data-brand="{{ p.brand }}">
+        <td>{{ p.name }}<div class="hint">{{ p.company }}</div></td>
+        <td>{{ p.category }}</td><td>{{ p.brand }}</td>
+        <td class="code">{{ p.code }}</td><td>{{ p.price }}</td>
+        <td class="stock {% if p.stock == 0 %}zero{% endif %}">{{ p.stock }}</td>
         <td><div class="row-actions">
-          <form method="get" action="/" style="display:flex;gap:4px">
-            <input type="hidden" name="id" value="{{ p.id }}">
-            <input type="number" name="qty" min="1" max="500" value="1" title="عدد الملصقات" style="width:60px;padding:3px">
-            <button style="background:#2563eb">طباعة</button>
+          <form method="post" action="/stock/{{ p.id }}" title="زود أو قلل الكمية">
+            <span class="hint">مخزن</span><input type="number" name="delta" value="1">
+            <button class="small green" name="go" onclick="this.form.delta.value=Math.abs(this.form.delta.value)">+</button>
+            <button class="small orange" onclick="this.form.delta.value=-Math.abs(this.form.delta.value)">−</button>
           </form>
-          <form method="post" action="/delete/{{ p.id }}" onsubmit="return confirm('حذف {{ p.name }}؟')"><button>حذف</button></form>
-        </div></td></tr>
+          <form method="get" action="/">
+            <input type="hidden" name="id" value="{{ p.id }}">
+            <span class="hint">ملصقات</span><input type="number" name="qty" min="1" max="500" value="1" title="عدد الملصقات">
+            <button class="small blue">طباعة</button>
+          </form>
+          <a class="small gray" href="/edit/{{ p.id }}">تعديل</a>
+          <form method="post" action="/delete/{{ p.id }}" onsubmit="return confirm('حذف {{ p.name }}؟')"><button class="small red">حذف</button></form>
+        </div></td>
+      </tr>
     {% endfor %}
     </tbody>
   </table>
@@ -102,22 +149,33 @@
 <div class="sheet">
   {% for _ in labels %}
   <div class="label">
-    {% if company %}<div class="company">{{ company }}</div>{% endif %}
-    <div class="product">{{ product }}</div>
+    {% if p.company %}<div class="company">{{ p.company }}</div>{% endif %}
+    <div class="product">{{ p.name }}</div>
     {{ svg | safe }}
-    {% if price %}<div class="price">{{ price }}</div>{% endif %}
+    {% if p.price %}<div class="price">{{ p.price }}</div>{% endif %}
   </div>
   {% endfor %}
 </div>
 {% endif %}
-{% if autoprint and svg %}
-<script>window.addEventListener("load", () => setTimeout(() => window.print(), 300));</script>
-{% endif %}
+
 <script>
-  // Browser headers print the page title: blank it while printing.
+  // table filters
+  const q = document.getElementById("q"), fc = document.getElementById("fc"), fb = document.getElementById("fb");
+  function filter() {
+    for (const r of document.querySelectorAll("#ptable tbody tr")) {
+      const ok = r.textContent.includes(q.value) && (!fc.value || r.dataset.cat === fc.value)
+                 && (!fb.value || r.dataset.brand === fb.value);
+      r.style.display = ok ? "" : "none";
+    }
+  }
+  [q, fc, fb].forEach(el => el.addEventListener("input", filter));
+  // browser headers print the page title: blank it while printing
   const realTitle = document.title;
   window.addEventListener("beforeprint", () => { document.title = " "; });
   window.addEventListener("afterprint", () => { document.title = realTitle; });
+  {% if autoprint and svg %}
+  window.addEventListener("load", () => setTimeout(() => window.print(), 300));
+  {% endif %}
 </script>
 </body>
 </html>
