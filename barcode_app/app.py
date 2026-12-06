@@ -84,7 +84,8 @@ def unique_code(kind: str) -> str:
 def render(form, error=None, product=None, qty=1):
     products = db().execute("SELECT * FROM products ORDER BY id DESC").fetchall()
     ctx = {"types": TYPES, "form": form, "error": error, "labels": [], "svg": None,
-           "products": products, "q": request.args.get("q", "")}
+           "products": products, "q": request.args.get("q", ""),
+           "autoprint": request.method == "GET" and "qty" in request.args}
     if product is not None:
         ctx.update(svg=make_svg(product["code"], product["kind"]), labels=range(qty),
                    company=product["company"], product=product["name"], price=product["price"],
@@ -108,8 +109,10 @@ def index():
             if row is None:
                 return render({}, error="المنتج مش موجود")
             form = {"company": row["company"], "product": row["name"], "code": row["code"],
-                    "kind": row["kind"], "price": row["price"], "qty": 1}
-            return render(form, product=row)
+                    "kind": row["kind"], "price": row["price"]}
+            qty = parse_qty(request.args.get("qty"))
+            form["qty"] = qty
+            return render(form, product=row, qty=qty)
         return render({})
 
     f = request.form

@@ -30,6 +30,7 @@
   .row-actions { display: flex; gap: 6px; }
   .row-actions a, .row-actions button { font-size: 13px; padding: 4px 10px; border-radius: 4px; text-decoration: none; }
   .row-actions a { background: #2563eb; color: #fff; }
+  .row-actions button { color: #fff; }
   .row-actions button { background: #dc2626; }
   @media print {
     .products { display: none; }
@@ -80,7 +81,11 @@
     {% for p in products %}
       <tr><td>{{ p.company }}</td><td>{{ p.name }}</td><td class="code">{{ p.code }}</td><td>{{ p.price }}</td>
         <td><div class="row-actions">
-          <a href="/?id={{ p.id }}">طباعة</a>
+          <form method="get" action="/" style="display:flex;gap:4px">
+            <input type="hidden" name="id" value="{{ p.id }}">
+            <input type="number" name="qty" min="1" max="500" value="1" title="عدد الملصقات" style="width:60px;padding:3px">
+            <button style="background:#2563eb">طباعة</button>
+          </form>
           <form method="post" action="/delete/{{ p.id }}" onsubmit="return confirm('حذف {{ p.name }}؟')"><button>حذف</button></form>
         </div></td></tr>
     {% endfor %}
@@ -100,6 +105,9 @@
   </div>
   {% endfor %}
 </div>
+{% endif %}
+{% if autoprint and svg %}
+<script>window.addEventListener("load", () => setTimeout(() => window.print(), 300));</script>
 {% endif %}
 </body>
 </html>
