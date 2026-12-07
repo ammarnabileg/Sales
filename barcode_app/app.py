@@ -153,11 +153,12 @@ def to_int(value, default=0, lo=0, hi=1_000_000):
 
 
 # ---------------------------------------------------------------- views
-def render(form=None, error=None, product=None, labels=0, edit=None, autoprint=False, message=None):
+def render(form=None, error=None, product=None, labels=0, edit=None, autoprint=False, message=None,
+           paste=""):
     conn = db()
     s = settings()
     ctx = {
-        "types": TYPES, "form": form or {}, "error": error, "message": message, "edit": edit,
+        "types": TYPES, "form": form or {}, "error": error, "message": message, "edit": edit, "paste": paste,
         "products": conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall(),
         "categories": [r[0] for r in conn.execute("SELECT name FROM categories ORDER BY name")],
         "brands": [r[0] for r in conn.execute("SELECT name FROM brands ORDER BY name")],
@@ -318,6 +319,65 @@ def list_add(kind):
     db().execute(f"INSERT OR IGNORE INTO {kind} VALUES (?)", (name,))
     db().commit()
     return render(message=f"اتضاف / Added: {name}")
+
+
+# ---------------------------------------------------------------- quick paste
+PASTE_FIELDS = ["company", "product", "price", "category", "subcategory", "brand", "stock"]
+
+
+def match_name(value, options):
+    """Map "Servers" or "سيرفرات" to the stored bilingual name "سيرفرات / Servers"."""
+    v = value.strip().lower()
+    for opt in options:
+        if v == opt.lower() or v in (part.strip().lower() for part in opt.split(" / ")):
+            return opt
+    return value.strip()
+
+
+def parse_line(line):
+    parts = [x.strip() for x in line.split("|")]
+    row = dict(zip(PASTE_FIELDS, parts + [""] * len(PASTE_FIELDS)))
+    conn = db()
+    row["category"] = match_name(row["category"], [r[0] for r in conn.execute("SELECT name FROM categories")])
+    row["brand"] = match_name(row["brand"], [r[0] for r in conn.execute("SELECT name FROM brands")])
+    row["subcategory"] = match_name(row["subcategory"], subcategory_map(conn).get(row["category"], []))
+    row["stock"] = to_int(row["stock"])
+    return row
+
+
+@app.post("/paste")
+def paste():
+    lines = [ln for ln in request.form.get("lines", "").splitlines() if ln.strip()]
+    if not lines:
+        return render(error="الصق سطر الأول / Paste a line first")
+    bad = [ln for ln in lines if ln.count("|") < 1]
+    if bad:
+        return render(error=f"السطر ده مش مفصول بـ | / Not separated by |: {bad[0]}", paste=request.form["lines"])
+    if len(lines) == 1:  # fill the form so it can be reviewed, then saved and printed
+        return render(form=parse_line(lines[0]),
+                      message="اتملت البيانات، راجعها ودوس حفظ وطباعة / Fields filled: review, then Save & Print")
+
+    conn = db()
+    added, skipped = 0, []
+    for ln in lines:  # bulk: save everything, print later from the table
+        row = parse_line(ln)
+        if not row["company"] or not row["product"]:
+            skipped.append(f"{ln[:40]} (ناقص الشركة أو المنتج / missing company or product)")
+            continue
+        if conn.execute("SELECT 1 FROM products WHERE company=? AND name=?", (row["company"], row["product"])).fetchone():
+            skipped.append(f"{row['product']} (موجود / exists)")
+            continue
+        remember_lists(row["category"], row["brand"], row["subcategory"])
+        conn.execute("INSERT INTO products (company, name, code, kind, price, stock, category, subcategory, brand)"
+                     " VALUES (?,?,?,?,?,?,?,?,?)",
+                     (row["company"], row["product"], unique_code("ean13"), "ean13", row["price"], row["stock"],
+                      row["category"], row["subcategory"], row["brand"]))
+        added += 1
+    conn.commit()
+    msg = f"اتضاف {added} منتج / Added {added} products. اطبع ملصقاتهم من الجدول / Print labels from the table."
+    if skipped:
+        msg += " اتساب / Skipped: " + "، ".join(skipped)
+    return render(message=msg)
 
 
 @app.post("/lists/subcategories/add")

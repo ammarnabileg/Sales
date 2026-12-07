@@ -41,6 +41,9 @@
   .subs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
   .sub-group { background: #fafafa; border: 1px solid #eee; border-radius: 6px; padding: 8px; font-size: 13px; }
   .sub-group .chips { margin-top: 6px; }
+  .paste { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+  .paste label { flex: 1; }
+  .paste textarea { padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; }
   .sheet { display: flex; flex-wrap: wrap; gap: 4mm; justify-content: center; padding: 16px; }
   .label { width: {{ width }}mm; height: {{ height }}mm; background: #fff; border: 1px dashed #bbb;
            box-sizing: border-box; padding: 1mm; display: flex; flex-direction: column;
@@ -70,17 +73,27 @@
     <h1>منتج جديد / New Product</h1>
   {% endif %}
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% if not edit %}
+  <form method="post" action="/paste" class="paste">
+    <label>لصق سريع / Quick paste
+      <textarea name="lines" rows="2" dir="ltr" placeholder="Company | Product | Price | Category | Type | Brand | Stock">{{ paste }}</textarea>
+      <span class="hint">سطر واحد = يملا الفورم تراجعه وتطبع. أكتر من سطر = يتحفظوا كلهم مرة واحدة وتطبع من الجدول. الكمية في الآخر اختيارية.
+        / One line fills the form; several lines are all saved at once. Stock at the end is optional.</span>
+    </label>
+    <button type="submit" class="alt">املا / Fill</button>
+  </form>
+  {% endif %}
   {% if message %}<div class="message">{{ message }}</div>{% endif %}
 
   {% set v = edit if edit else form %}
   <form method="post" action="{{ '/edit/%d' % edit.id if edit else '/' }}">
     <div class="grid">
-      <label>اسم الشركة / Company <input name="company" value="{{ v.company or '' }}" required></label>
-      <label>اسم المنتج / Product <input name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
-      <label>السعر / Price <input name="price" value="{{ v.price or '' }}"></label>
-      <label>الفئة / Category <input name="category" id="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
-      <label>النوع / Type <input name="subcategory" id="subcategory" list="subs" value="{{ v.subcategory or '' }}" placeholder="اختار الفئة الأول / Pick category first"></label>
-      <label>البراند / Brand <input name="brand" list="brands" value="{{ v.brand or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
+      <label>اسم الشركة / Company <input dir="auto" name="company" value="{{ v.company or '' }}" required></label>
+      <label>اسم المنتج / Product <input dir="auto" name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
+      <label>السعر / Price <input dir="auto" name="price" value="{{ v.price or '' }}"></label>
+      <label>الفئة / Category <input dir="auto" name="category" id="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
+      <label>النوع / Type <input dir="auto" name="subcategory" id="subcategory" list="subs" value="{{ v.subcategory or '' }}" placeholder="اختار الفئة الأول / Pick category first"></label>
+      <label>البراند / Brand <input dir="auto" name="brand" list="brands" value="{{ v.brand or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
       <label>الكمية في المخزن / Stock <input name="stock" type="number" min="0" value="{{ v.stock if (v.stock is defined and v.stock is not none and v.stock != "") else 1 }}">
         {% if not edit %}<span class="hint">أول مرة هيطبع ملصقات بعدد الكمية دي / Prints this many labels the first time</span>{% endif %}</label>
       {% if edit %}
