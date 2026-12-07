@@ -76,7 +76,7 @@
   {% if not edit %}
   <form method="post" action="/paste" class="paste">
     <label>لصق سريع / Quick paste
-      <textarea name="lines" rows="2" dir="ltr" placeholder="Company | Product | Price | Category | Type | Brand | Stock">{{ paste }}</textarea>
+      <textarea name="lines" rows="2" dir="ltr" placeholder="Brand | Product | Price | Category | Type | Brand | Stock">{{ paste }}</textarea>
       <span class="hint">سطر واحد = يملا الفورم تراجعه وتطبع. أكتر من سطر = يتحفظوا كلهم مرة واحدة وتطبع من الجدول. الكمية في الآخر اختيارية.
         / One line fills the form; several lines are all saved at once. Stock at the end is optional.</span>
     </label>
@@ -88,7 +88,6 @@
   {% set v = edit if edit else form %}
   <form method="post" action="{{ '/edit/%d' % edit.id if edit else '/' }}">
     <div class="grid">
-      <label>اسم الشركة / Company <input dir="auto" name="company" value="{{ v.company or '' }}" required></label>
       <label>اسم المنتج / Product <input dir="auto" name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
       <label>السعر / Price <input dir="auto" name="price" value="{{ v.price or '' }}"></label>
       <label>الفئة / Category <input dir="auto" name="category" id="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
@@ -122,11 +121,12 @@
 </div>
 
 <div class="panel">
-  <h2>مقاس الملصق / Label size</h2>
+  <h2>الإعدادات / Settings</h2>
   <form method="post" action="/settings" class="settings">
+    <label>اسم الشركة على الملصق / Company name <input dir="auto" name="company" value="{{ company }}" required style="width:220px"></label>
     <label>العرض / Width (mm) <input name="width" type="number" min="15" max="150" value="{{ width }}"></label>
     <label>الارتفاع / Height (mm) <input name="height" type="number" min="15" max="150" value="{{ height }}"></label>
-    <button type="submit">حفظ المقاس / Save size</button>
+    <button type="submit">حفظ / Save</button>
   </form>
   <p class="hint">لو اسم الصفحة أو الرابط ظهروا في الطباعة: في شاشة الطباعة افتح More settings وشيل العلامة من Headers and footers، وخلي Margins = None.</p>
 </div>
@@ -148,7 +148,7 @@
     <tbody>
     {% for p in products %}
       <tr data-sub="{{ p.subcategory }}" data-cat="{{ p.category }}" data-brand="{{ p.brand }}">
-        <td>{{ p.name }}<div class="hint">{{ p.company }}</div></td>
+        <td>{{ p.name }}{% if p.company != company %}<div class="hint">{{ p.company }}</div>{% endif %}</td>
         <td>{{ p.category }}{% if p.subcategory %}<div class="hint">{{ p.subcategory }}</div>{% endif %}</td><td>{{ p.brand }}</td>
         <td class="code">{{ p.code }}</td><td>{{ p.price }}</td>
         <td class="stock {% if p.stock == 0 %}zero{% endif %}">{{ p.stock }}</td>
@@ -227,7 +227,7 @@
 <div class="sheet">
   {% for _ in labels %}
   <div class="label">
-    {% if p.company %}<div class="company">{{ p.company }}</div>{% endif %}
+    {% if company %}<div class="company">{{ company }}</div>{% endif %}
     <div class="product">{{ p.name }}</div>
     {{ svg | safe }}
     {% if p.price %}<div class="price">{{ p.price }}</div>{% endif %}

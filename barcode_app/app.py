@@ -71,6 +71,9 @@ def init_db(conn):
         conn.execute("INSERT OR REPLACE INTO settings VALUES ('lists_version', '3')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('width', '50')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('height', '30')")
+    if not conn.execute("SELECT 1 FROM settings WHERE key='company'").fetchone():
+        top = conn.execute("SELECT company FROM products GROUP BY company ORDER BY COUNT(*) DESC LIMIT 1").fetchone()
+        conn.execute("INSERT INTO settings VALUES ('company', ?)", (top[0] if top else "",))
     conn.commit()
 
 
@@ -163,7 +166,7 @@ def render(form=None, error=None, product=None, labels=0, edit=None, autoprint=F
         "categories": [r[0] for r in conn.execute("SELECT name FROM categories ORDER BY name")],
         "brands": [r[0] for r in conn.execute("SELECT name FROM brands ORDER BY name")],
         "subcats": subcategory_map(conn),
-        "width": s["width"], "height": s["height"],
+        "width": s["width"], "height": s["height"], "company": s.get("company", ""),
         "svg": None, "labels": range(0), "autoprint": autoprint,
     }
     ctx["total_stock"] = sum(p["stock"] for p in ctx["products"])
@@ -187,18 +190,20 @@ def index():
 @app.post("/")
 def create():
     f = request.form
-    company, name = f.get("company", "").strip(), f.get("product", "").strip()
+    company, name = settings().get("company", ""), f.get("product", "").strip()
     category, brand = f.get("category", "").strip(), f.get("brand", "").strip()
     subcategory = f.get("subcategory", "").strip()
     price = f.get("price", "").strip()
     kind = f.get("kind") if f.get("kind") in TYPES else "ean13"
     code = f.get("code", "").strip()
     stock = to_int(f.get("stock"))
-    if not company or not name:
-        return render(f, error="اسم الشركة واسم المنتج مطلوبين")
+    if not company:
+        return render(f, error="اكتب اسم الشركة في الإعدادات الأول / Set the company name in settings first")
+    if not name:
+        return render(f, error="اسم المنتج مطلوب / Product name is required")
 
     conn = db()
-    existing = conn.execute("SELECT id FROM products WHERE company=? AND name=?", (company, name)).fetchone()
+    existing = conn.execute("SELECT id FROM products WHERE lower(name)=lower(?)", (name,)).fetchone()
     if existing:
         return render(f, error=f"المنتج '{name}' متسجل قبل كده. استخدم زرار تعديل أو طباعة من الجدول.")
     if code:
@@ -235,15 +240,14 @@ def edit(pid):
         return render(edit=row)
 
     f = request.form
-    company, name = f.get("company", "").strip(), f.get("product", "").strip()
+    company, name = row["company"], f.get("product", "").strip()
     category, brand = f.get("category", "").strip(), f.get("brand", "").strip()
     subcategory = f.get("subcategory", "").strip()
-    if not company or not name:
-        return render(edit=row, error="اسم الشركة واسم المنتج مطلوبين")
-    clash = conn.execute("SELECT id FROM products WHERE company=? AND name=? AND id<>?",
-                         (company, name, pid)).fetchone()
+    if not name:
+        return render(edit=row, error="اسم المنتج مطلوب / Product name is required")
+    clash = conn.execute("SELECT id FROM products WHERE lower(name)=lower(?) AND id<>?", (name, pid)).fetchone()
     if clash:
-        return render(edit=row, error="فيه منتج تاني بنفس الاسم والشركة")
+        return render(edit=row, error="فيه منتج تاني بنفس الاسم / Another product has this name")
     remember_lists(category, brand, subcategory)
     # code and barcode type are locked after creation: printed labels already carry them
     conn.execute("UPDATE products SET company=?, name=?, category=?, subcategory=?, brand=?, price=?, stock=?"
@@ -266,8 +270,11 @@ def save_settings():
     for key in ("width", "height"):
         db().execute("UPDATE settings SET value=? WHERE key=?",
                      (str(to_int(request.form.get(key), default=50, lo=15, hi=150)), key))
+    company = request.form.get("company", "").strip()
+    if company:
+        db().execute("INSERT OR REPLACE INTO settings VALUES ('company', ?)", (company,))
     db().commit()
-    return render(message="اتحفظ مقاس الملصق.")
+    return render(message="اتحفظت الإعدادات / Settings saved")
 
 
 @app.get("/export.xlsx")
@@ -322,7 +329,7 @@ def list_add(kind):
 
 
 # ---------------------------------------------------------------- quick paste
-PASTE_FIELDS = ["company", "product", "price", "category", "subcategory", "brand", "stock"]
+PASTE_FIELDS = ["maker", "product", "price", "category", "subcategory", "brand", "stock"]
 
 
 def match_name(value, options):
@@ -338,6 +345,8 @@ def parse_line(line):
     parts = [x.strip() for x in line.split("|")]
     row = dict(zip(PASTE_FIELDS, parts + [""] * len(PASTE_FIELDS)))
     conn = db()
+    row["brand"] = row["brand"] or row["maker"]
+    row["company"] = settings().get("company", "")
     row["category"] = match_name(row["category"], [r[0] for r in conn.execute("SELECT name FROM categories")])
     row["brand"] = match_name(row["brand"], [r[0] for r in conn.execute("SELECT name FROM brands")])
     row["subcategory"] = match_name(row["subcategory"], subcategory_map(conn).get(row["category"], []))
@@ -362,9 +371,9 @@ def paste():
     for ln in lines:  # bulk: save everything, print later from the table
         row = parse_line(ln)
         if not row["company"] or not row["product"]:
-            skipped.append(f"{ln[:40]} (ناقص الشركة أو المنتج / missing company or product)")
+            skipped.append(f"{ln[:40]} (ناقص اسم المنتج أو اسم الشركة في الإعدادات / missing product or company)")
             continue
-        if conn.execute("SELECT 1 FROM products WHERE company=? AND name=?", (row["company"], row["product"])).fetchone():
+        if conn.execute("SELECT 1 FROM products WHERE lower(name)=lower(?)", (row["product"],)).fetchone():
             skipped.append(f"{row['product']} (موجود / exists)")
             continue
         remember_lists(row["category"], row["brand"], row["subcategory"])
