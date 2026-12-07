@@ -38,6 +38,9 @@
   .chip { display: inline-flex; align-items: center; gap: 4px; background: #f3f4f6; border-radius: 12px;
           padding: 2px 4px 2px 10px; font-size: 12px; margin: 0; }
   .chip button { background: none; color: #dc2626; padding: 0 4px; font-size: 14px; }
+  .subs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+  .sub-group { background: #fafafa; border: 1px solid #eee; border-radius: 6px; padding: 8px; font-size: 13px; }
+  .sub-group .chips { margin-top: 6px; }
   .sheet { display: flex; flex-wrap: wrap; gap: 4mm; justify-content: center; padding: 16px; }
   .label { width: {{ width }}mm; height: {{ height }}mm; background: #fff; border: 1px dashed #bbb;
            box-sizing: border-box; padding: 1mm; display: flex; flex-direction: column;
@@ -57,6 +60,7 @@
 </head>
 <body>
 <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+<datalist id="subs"></datalist>
 <datalist id="brands">{% for b in brands %}<option value="{{ b }}">{% endfor %}</datalist>
 
 <div class="panel">
@@ -74,7 +78,8 @@
       <label>اسم الشركة / Company <input name="company" value="{{ v.company or '' }}" required></label>
       <label>اسم المنتج / Product <input name="product" value="{{ (edit.name if edit else form.product) or '' }}" required></label>
       <label>السعر / Price <input name="price" value="{{ v.price or '' }}"></label>
-      <label>الفئة / Category <input name="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
+      <label>الفئة / Category <input name="category" id="category" list="cats" value="{{ v.category or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
+      <label>النوع / Type <input name="subcategory" id="subcategory" list="subs" value="{{ v.subcategory or '' }}" placeholder="اختار الفئة الأول / Pick category first"></label>
       <label>البراند / Brand <input name="brand" list="brands" value="{{ v.brand or '' }}" placeholder="اختار أو اكتب / Pick or type"></label>
       <label>الكمية في المخزن / Stock <input name="stock" type="number" min="0" value="{{ v.stock if (v.stock is defined and v.stock is not none and v.stock != "") else 1 }}">
         {% if not edit %}<span class="hint">أول مرة هيطبع ملصقات بعدد الكمية دي / Prints this many labels the first time</span>{% endif %}</label>
@@ -121,6 +126,7 @@
   <div class="filters">
     <input id="q" placeholder="بحث / Search...">
     <select id="fc"><option value="">كل الفئات / All categories</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <select id="fs"><option value="">كل الأنواع / All types</option></select>
     <select id="fb"><option value="">كل البراندات / All brands</option>{% for b in brands %}<option>{{ b }}</option>{% endfor %}</select>
   </div>
   {% if products %}
@@ -128,9 +134,9 @@
     <thead><tr><th>المنتج<br>Product</th><th>الفئة<br>Category</th><th>البراند<br>Brand</th><th>الكود<br>Code</th><th>السعر<br>Price</th><th>الكمية<br>Stock</th><th></th></tr></thead>
     <tbody>
     {% for p in products %}
-      <tr data-cat="{{ p.category }}" data-brand="{{ p.brand }}">
+      <tr data-sub="{{ p.subcategory }}" data-cat="{{ p.category }}" data-brand="{{ p.brand }}">
         <td>{{ p.name }}<div class="hint">{{ p.company }}</div></td>
-        <td>{{ p.category }}</td><td>{{ p.brand }}</td>
+        <td>{{ p.category }}{% if p.subcategory %}<div class="hint">{{ p.subcategory }}</div>{% endif %}</td><td>{{ p.brand }}</td>
         <td class="code">{{ p.code }}</td><td>{{ p.price }}</td>
         <td class="stock {% if p.stock == 0 %}zero{% endif %}">{{ p.stock }}</td>
         <td><div class="row-actions">
@@ -178,6 +184,29 @@
     </div>
   {% endfor %}
   </div>
+  <h3 style="font-size:15px;margin:20px 0 8px">الأنواع جوه كل فئة / Types per category</h3>
+  <form method="post" action="/lists/subcategories/add" class="settings">
+    <select name="category" required style="max-width:260px">
+      <option value="">الفئة / Category</option>
+      {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+    </select>
+    <input name="ar" placeholder="عربي" style="width:120px">
+    <input name="en" placeholder="English" dir="ltr" style="width:120px">
+    <button class="small green" style="padding:8px 12px">إضافة نوع / Add type</button>
+  </form>
+  <div class="subs-grid">
+    {% for cat, items in subcats.items() %}
+    <div class="sub-group"><b>{{ cat }}</b>
+      <div class="chips">
+        {% for n in items %}
+        <form method="post" action="/lists/subcategories/delete" class="chip" onsubmit="return confirm('حذف / Delete: {{ n }}؟')">
+          <input type="hidden" name="category" value="{{ cat }}"><input type="hidden" name="name" value="{{ n }}">{{ n }} <button>×</button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
   <p class="hint">الحذف من هنا بيشيل الاسم من القائمة بس، المنتجات اللي عليه مش بتتغير / Deleting only removes the suggestion; products keep their value.</p>
 </div>
 
@@ -196,15 +225,31 @@
 
 <script>
   // table filters
-  const q = document.getElementById("q"), fc = document.getElementById("fc"), fb = document.getElementById("fb");
+  const SUBS = {{ subcats | tojson }};
+  const q = document.getElementById("q"), fc = document.getElementById("fc"), fb = document.getElementById("fb"),
+        fs = document.getElementById("fs");
+  function fillTypes(select, cat, first) {
+    select.innerHTML = first;
+    for (const s of SUBS[cat] || []) select.add(new Option(s, s));
+  }
+  fc.addEventListener("input", () => fillTypes(fs, fc.value, '<option value="">كل الأنواع / All types</option>'));
+  // form: type suggestions follow the chosen category
+  const catInput = document.getElementById("category"), subList = document.getElementById("subs");
+  function updateSubs() {
+    subList.innerHTML = "";
+    for (const s of SUBS[catInput.value] || []) subList.append(new Option(s));
+  }
+  catInput.addEventListener("input", updateSubs);
+  updateSubs();
   function filter() {
     for (const r of document.querySelectorAll("#ptable tbody tr")) {
       const ok = r.textContent.includes(q.value) && (!fc.value || r.dataset.cat === fc.value)
-                 && (!fb.value || r.dataset.brand === fb.value);
+                 && (!fb.value || r.dataset.brand === fb.value)
+                 && (!fs.value || r.dataset.sub === fs.value);
       r.style.display = ok ? "" : "none";
     }
   }
-  [q, fc, fb].forEach(el => el.addEventListener("input", filter));
+  [q, fc, fb, fs].forEach(el => el.addEventListener("input", filter));
   // browser headers print the page title: blank it while printing
   const realTitle = document.title;
   window.addEventListener("beforeprint", () => { document.title = " "; });

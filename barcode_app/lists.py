@@ -89,3 +89,44 @@ SEED_BRANDS = [brand_label(e, a) for e, a in BRANDS]
 RENAME_CATEGORIES = {a: category_label(a, e) for a, e in CATEGORIES}
 RENAME_CATEGORIES["سويتش"] = category_label("سويتشات", "Switches")
 RENAME_BRANDS = {e: brand_label(e, a) for e, a in BRANDS}
+
+
+# Types inside a category: {(category_ar, category_en): [(type_ar, type_en), ...]}
+SUBCATEGORIES = {
+    ("سيرفرات", "Servers"): [("رك", "Rack"), ("تاور", "Tower"), ("بليد", "Blade")],
+    ("سويتشات", "Switches"): [("مُدار", "Managed"), ("غير مُدار", "Unmanaged"), ("سمارت", "Smart / Web-Managed"),
+                              ("PoE", "PoE"), ("لير 3", "Layer 3")],
+    ("لابتوب", "Laptops"): [("جيمنج", "Gaming"), ("بيزنس", "Business"), ("ورك ستيشن", "Workstation"),
+                            ("2 في 1", "2-in-1"), ("ألترابوك", "Ultrabook")],
+    ("كمبيوتر مكتبي", "Desktop PCs"): [("جيمنج", "Gaming"), ("مكتبي", "Office"), ("ورك ستيشن", "Workstation"),
+                                      ("ميني PC", "Mini PC")],
+    ("شاشات", "Monitors"): [("جيمنج", "Gaming"), ("مكتبية", "Office"), ("منحنية", "Curved"), ("4K", "4K")],
+    ("طابعات", "Printers"): [("ليزر", "Laser"), ("حبر", "Inkjet"), ("متعددة الوظائف", "Multifunction"),
+                             ("حرارية", "Thermal"), ("نقطية", "Dot Matrix")],
+    ("ماكينات تصوير", "Photocopiers"): [("أبيض وأسود", "Black & White"), ("ألوان", "Color"),
+                                         ("مقاس A3", "A3"), ("مقاس A4", "A4")],
+    ("ماكينات عد الفلوس", "Money Counters"): [("عد فئة واحدة", "Bill Counter"), ("عد فئات مختلطة", "Mixed-Value Counter"),
+                                              ("عد + كشف تزييف", "Counter + Counterfeit Detection"), ("عد عملات معدنية", "Coin Counter")],
+    ("ماكينات تقطيع الورق", "Paper Shredders"): [("تقطيع شرائط", "Strip-Cut"), ("تقطيع متقاطع", "Cross-Cut"),
+                                                  ("تقطيع ميكرو", "Micro-Cut"), ("مكتبية كبيرة", "Heavy-Duty Office")],
+    ("راوتر", "Routers"): [("وايرلس", "Wireless"), ("4G / 5G", "4G / 5G"), ("شركات", "Enterprise"), ("ميش", "Mesh")],
+    ("UPS", "UPS"): [("لاين إنتراكتيف", "Line-Interactive"), ("أونلاين", "Online"), ("أوفلاين", "Offline")],
+    ("رامات", "RAM"): [("DDR3", "DDR3"), ("DDR4", "DDR4"), ("DDR5", "DDR5"), ("لابتوب", "Laptop SO-DIMM"),
+                       ("سيرفر", "Server ECC")],
+    ("هارد HDD", "Hard Drives (HDD)"): [("كمبيوتر", "Desktop"), ("لابتوب", "Laptop"), ("NAS", "NAS"),
+                                        ("مراقبة", "Surveillance"), ("سيرفر SAS", "Server SAS")],
+    ("SSD", "SSD"): [("SATA", "SATA"), ("NVMe M.2", "NVMe M.2"), ("سيرفر", "Server")],
+    ("قطع غيار سيرفرات", "Server Parts"): [("رامات سيرفر", "Server RAM"), ("هارد سيرفر", "Server Drives"),
+                                            ("باور سيرفر", "Server PSU"), ("كارت RAID", "RAID Controller"),
+                                            ("قضبان رك", "Rack Rails")],
+    ("كاميرات مراقبة", "CCTV Cameras"): [("IP", "IP"), ("أنالوج", "Analog"), ("وايفاي", "Wi-Fi"),
+                                         ("دوم", "Dome"), ("بُلِت", "Bullet")],
+    ("كابلات", "Cables"): [("شبكة", "Network (Cat6)"), ("HDMI", "HDMI"), ("باور", "Power"), ("USB", "USB"),
+                           ("فايبر", "Fiber")],
+    ("أحبار وتونر", "Ink & Toner"): [("تونر", "Toner"), ("حبر", "Ink"), ("شريط", "Ribbon")],
+    ("قارئ باركود", "Barcode Scanners"): [("يدوي", "Handheld"), ("وايرلس", "Wireless"), ("2D", "2D"),
+                                          ("مكتبي", "Desktop")],
+}
+
+SEED_SUBCATEGORIES = [(category_label(*cat), category_label(*sub))
+                      for cat, subs in SUBCATEGORIES.items() for sub in subs]

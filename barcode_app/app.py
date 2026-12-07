@@ -42,12 +42,15 @@ def init_db(conn):
             UNIQUE(company, name));
         CREATE TABLE IF NOT EXISTS categories (name TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS brands (name TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS subcategories (
+            category TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (category, name));
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     """)
     cols = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
     for col, ddl in (("stock", "INTEGER NOT NULL DEFAULT 0"),
                      ("category", "TEXT NOT NULL DEFAULT ''"),
-                     ("brand", "TEXT NOT NULL DEFAULT ''")):
+                     ("brand", "TEXT NOT NULL DEFAULT ''"),
+                     ("subcategory", "TEXT NOT NULL DEFAULT ''")):
         if col not in cols:  # upgrade databases created by older versions
             conn.execute(f"ALTER TABLE products ADD COLUMN {col} {ddl}")
     version = conn.execute("SELECT value FROM settings WHERE key='lists_version'").fetchone()
@@ -62,6 +65,10 @@ def init_db(conn):
         conn.executemany("INSERT OR IGNORE INTO categories VALUES (?)", [(c,) for c in lists.SEED_CATEGORIES])
         conn.executemany("INSERT OR IGNORE INTO brands VALUES (?)", [(b,) for b in lists.SEED_BRANDS])
         conn.execute("INSERT OR REPLACE INTO settings VALUES ('lists_version', '2')")
+        version = ("2",)
+    if int(version[0]) < 3:
+        conn.executemany("INSERT OR IGNORE INTO subcategories VALUES (?, ?)", lists.SEED_SUBCATEGORIES)
+        conn.execute("INSERT OR REPLACE INTO settings VALUES ('lists_version', '3')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('width', '50')")
     conn.execute("INSERT OR IGNORE INTO settings VALUES ('height', '30')")
     conn.commit()
@@ -78,11 +85,20 @@ def settings():
     return {r["key"]: r["value"] for r in db().execute("SELECT * FROM settings")}
 
 
-def remember_lists(category, brand):
+def remember_lists(category, brand, subcategory=""):
     if category:
         db().execute("INSERT OR IGNORE INTO categories VALUES (?)", (category,))
+        if subcategory:
+            db().execute("INSERT OR IGNORE INTO subcategories VALUES (?, ?)", (category, subcategory))
     if brand:
         db().execute("INSERT OR IGNORE INTO brands VALUES (?)", (brand,))
+
+
+def subcategory_map(conn):
+    out = {}
+    for r in conn.execute("SELECT category, name FROM subcategories ORDER BY category, name"):
+        out.setdefault(r[0], []).append(r[1])
+    return out
 
 
 # ---------------------------------------------------------------- barcodes
@@ -145,6 +161,7 @@ def render(form=None, error=None, product=None, labels=0, edit=None, autoprint=F
         "products": conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall(),
         "categories": [r[0] for r in conn.execute("SELECT name FROM categories ORDER BY name")],
         "brands": [r[0] for r in conn.execute("SELECT name FROM brands ORDER BY name")],
+        "subcats": subcategory_map(conn),
         "width": s["width"], "height": s["height"],
         "svg": None, "labels": range(0), "autoprint": autoprint,
     }
@@ -171,6 +188,7 @@ def create():
     f = request.form
     company, name = f.get("company", "").strip(), f.get("product", "").strip()
     category, brand = f.get("category", "").strip(), f.get("brand", "").strip()
+    subcategory = f.get("subcategory", "").strip()
     price = f.get("price", "").strip()
     kind = f.get("kind") if f.get("kind") in TYPES else "ean13"
     code = f.get("code", "").strip()
@@ -192,10 +210,11 @@ def create():
     else:
         code = unique_code(kind)
 
-    remember_lists(category, brand)
+    remember_lists(category, brand, subcategory)
     pid = conn.execute(
-        "INSERT INTO products (company, name, code, kind, price, stock, category, brand) VALUES (?,?,?,?,?,?,?,?)",
-        (company, name, code, kind, price, stock, category, brand)).lastrowid
+        "INSERT INTO products (company, name, code, kind, price, stock, category, subcategory, brand)"
+        " VALUES (?,?,?,?,?,?,?,?,?)",
+        (company, name, code, kind, price, stock, category, subcategory, brand)).lastrowid
     conn.commit()
     row = conn.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone()
     # first time: print one label per unit in stock
@@ -217,16 +236,18 @@ def edit(pid):
     f = request.form
     company, name = f.get("company", "").strip(), f.get("product", "").strip()
     category, brand = f.get("category", "").strip(), f.get("brand", "").strip()
+    subcategory = f.get("subcategory", "").strip()
     if not company or not name:
         return render(edit=row, error="اسم الشركة واسم المنتج مطلوبين")
     clash = conn.execute("SELECT id FROM products WHERE company=? AND name=? AND id<>?",
                          (company, name, pid)).fetchone()
     if clash:
         return render(edit=row, error="فيه منتج تاني بنفس الاسم والشركة")
-    remember_lists(category, brand)
+    remember_lists(category, brand, subcategory)
     # code and barcode type are locked after creation: printed labels already carry them
-    conn.execute("UPDATE products SET company=?, name=?, category=?, brand=?, price=?, stock=? WHERE id=?",
-                 (company, name, category, brand, f.get("price", "").strip(), to_int(f.get("stock")), pid))
+    conn.execute("UPDATE products SET company=?, name=?, category=?, subcategory=?, brand=?, price=?, stock=?"
+                 " WHERE id=?", (company, name, category, subcategory, brand, f.get("price", "").strip(),
+                                 to_int(f.get("stock")), pid))
     conn.commit()
     return render(message=f"اتعدل {name}.")
 
@@ -254,29 +275,30 @@ def export_excel():
     ws = wb.active
     ws.title = "المنتجات"
     ws.sheet_view.rightToLeft = True
-    ws.append(["الشركة", "المنتج", "الفئة", "البراند", "الكود", "نوع الباركود", "السعر", "الكمية", "تاريخ الإضافة"])
+    ws.append(["الشركة", "المنتج", "الفئة", "النوع", "البراند", "الكود", "نوع الباركود", "السعر", "الكمية",
+               "تاريخ الإضافة"])
     for cell in ws[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="111111")
-    rows = db().execute("SELECT * FROM products ORDER BY category, brand, name").fetchall()
+    rows = db().execute("SELECT * FROM products ORDER BY category, subcategory, brand, name").fetchall()
     for r in rows:
         price = r["price"]
         try:
             price = float(price) if price else None
         except ValueError:
             pass  # keep text prices such as "150 ج" as they are
-        ws.append([r["company"], r["name"], r["category"], r["brand"], r["code"],
+        ws.append([r["company"], r["name"], r["category"], r["subcategory"], r["brand"], r["code"],
                    TYPES.get(r["kind"], r["kind"]), price, r["stock"], r["created_at"]])
-    for row in ws.iter_rows(min_row=2, min_col=5, max_col=5):
+    for row in ws.iter_rows(min_row=2, min_col=6, max_col=6):
         row[0].number_format = "@"  # codes as text: Excel would show 6221234567890 as 6.22E+12
     ws.append([])
-    ws.append(["", "", "", "", "", "", "الإجمالي", f"=SUM(H2:H{len(rows) + 1})"])
-    ws.cell(ws.max_row, 7).font = Font(bold=True)
+    ws.append(["", "", "", "", "", "", "", "الإجمالي", f"=SUM(I2:I{len(rows) + 1})"])
     ws.cell(ws.max_row, 8).font = Font(bold=True)
-    for i, width in enumerate([18, 32, 16, 16, 18, 12, 10, 10, 20], start=1):
+    ws.cell(ws.max_row, 9).font = Font(bold=True)
+    for i, width in enumerate([18, 32, 18, 16, 16, 18, 12, 10, 10, 20], start=1):
         ws.column_dimensions[get_column_letter(i)].width = width
     ws.freeze_panes = "A2"
-    ws.auto_filter.ref = f"A1:I{len(rows) + 1}"
+    ws.auto_filter.ref = f"A1:J{len(rows) + 1}"
     buf = io.BytesIO()
     wb.save(buf)
     buf.seek(0)
@@ -296,6 +318,26 @@ def list_add(kind):
     db().execute(f"INSERT OR IGNORE INTO {kind} VALUES (?)", (name,))
     db().commit()
     return render(message=f"اتضاف / Added: {name}")
+
+
+@app.post("/lists/subcategories/add")
+def subcategory_add():
+    category = request.form.get("category", "").strip()
+    ar, en = request.form.get("ar", "").strip(), request.form.get("en", "").strip()
+    if not category or (not ar and not en):
+        return render(error="اختار الفئة واكتب اسم النوع / Pick a category and enter a type")
+    name = lists.category_label(ar, en)
+    db().execute("INSERT OR IGNORE INTO subcategories VALUES (?, ?)", (category, name))
+    db().commit()
+    return render(message=f"اتضاف / Added: {category} ← {name}")
+
+
+@app.post("/lists/subcategories/delete")
+def subcategory_delete():
+    db().execute("DELETE FROM subcategories WHERE category=? AND name=?",
+                  (request.form.get("category", ""), request.form.get("name", "")))
+    db().commit()
+    return redirect(url_for("index") + "#lists")
 
 
 @app.post("/lists/<kind>/delete")
